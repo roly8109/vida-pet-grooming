@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vida Pet Grooming — Gestión Móvil</title>
+
+  <!-- PWA Meta Tags (Android & iOS Home Screen App) -->
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vida Pet" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-icon-link" rel="icon" type="image/svg+xml" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js for Financial Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- ==================== FULL-SCREEN AUTH GATE (LOGIN FIRST) ==================== -->
+  <div id="auth-gate" class="min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-brand-50 via-slate-50 to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 relative">
+    <!-- Top Right Controls (Language & Theme) -->
+    <div class="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2">
+      <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-sm transition-colors" title="Idioma / Language">
+        <span id="gate-lang-badge">ES</span>
+      </button>
+      <button onclick="toggleTheme()" class="p-2 rounded-xl bg-white/90 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm transition-colors" title="Tema / Theme">
+        <i id="gate-theme-moon" data-lucide="moon" class="w-4 h-4"></i>
+        <i id="gate-theme-sun" data-lucide="sun" class="w-4 h-4 hidden text-amber-400"></i>
+      </button>
+    </div>
+
+    <!-- Login Card -->
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden animate-fade-in">
+      <!-- Brand Header -->
+      <div class="px-6 pt-7 pb-5 text-center border-b border-slate-100 dark:border-slate-800 bg-gradient-to-b from-brand-50/60 to-transparent dark:from-brand-950/20">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 mb-3">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="7.5" cy="8.5" r="2"/>
+            <circle cx="12" cy="6.5" r="2"/>
+            <circle cx="16.5" cy="8.5" r="2"/>
+            <circle cx="19" cy="12.5" r="1.8"/>
+            <circle cx="5" cy="12.5" r="1.8"/>
+            <path d="M12 11c-2.6 0-5 2.1-5 4.6 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.7.6.4 1.3.7 2.1.7 1.6 0 2.9-1.3 2.9-2.9 0-2.5-2.4-4.6-5-4.6z"/>
+          </svg>
+        </div>
+        <h1 class="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">Vida Pet Grooming</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="authGateSubtitle">Inicia sesión para acceder a tu agenda, clientes y finanzas sincronizadas.</p>
+      </div>
+
+      <!-- Auth Form Body -->
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="tab-auth-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="signIn">Iniciar Sesión</button>
+          <button type="button" id="tab-auth-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="createAccount">Crear Cuenta</button>
+        </div>
+
+        <div id="auth-error-box" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-medium"></div>
+
+        <form id="form-auth" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <div id="auth-name-wrap" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="fullName">Nombre completo</label>
+            <input type="text" id="auth-name" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ej. María González" />
+          </div>
+
+          <p id="auth-reset-desc" class="hidden text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="resetPasswordDesc">
+            Ingresa el correo de tu cuenta y te enviaremos un enlace para restablecer tu contraseña.
+          </p>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="emailLabel">Correo electrónico *</label>
+            <input type="email" id="auth-email" required class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="correo@ejemplo.com" />
+          </div>
+
+          <div id="auth-password-wrap">
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400" data-i18n="passwordLabel">Contraseña *</label>
+              <button type="button" id="btn-forgot-password" onclick="switchAuthTab('reset')" class="text-[11px] font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300 transition-colors" data-i18n="forgotPassword">¿Olvidaste tu contraseña?</button>
+            </div>
+            <input type="password" id="auth-password" required minlength="6" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="••••••••" />
+          </div>
+
+          <div id="auth-success-box" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-700 dark:text-emerald-300 font-medium"></div>
+
+          <button type="submit" id="btn-auth-submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+            <span id="btn-auth-submit-text" data-i18n="signIn">Iniciar Sesión</span>
+          </button>
+
+          <button type="button" id="btn-back-to-login" onclick="switchAuthTab('login')" class="hidden w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors" data-i18n="backToLogin">
+            Volver a Iniciar Sesión
+          </button>
+        </form>
+
+        <div id="auth-social-section" class="space-y-4">
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+            <span class="shrink mx-3 text-[11px] uppercase tracking-wider text-slate-400" data-i18n="orContinueWith">o</span>
+            <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          </div>
+
+          <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.8.14-1.57.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l4-3.1z"/>
+              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1c.94-2.84 3.59-4.96 6.71-4.96z"/>
+            </svg>
+            <span data-i18n="continueWithGoogle">Continuar con Google</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden flex min-h-screen w-full overflow-x-hidden">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 sticky top-0 h-screen">
+      <div class="p-5 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="7.5" cy="8.5" r="2"/>
+            <circle cx="12" cy="6.5" r="2"/>
+            <circle cx="16.5" cy="8.5" r="2"/>
+            <circle cx="19" cy="12.5" r="1.8"/>
+            <circle cx="5" cy="12.5" r="1.8"/>
+            <path d="M12 11c-2.6 0-5 2.1-5 4.6 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.7.6.4 1.3.7 2.1.7 1.6 0 2.9-1.3 2.9-2.9 0-2.5-2.4-4.6-5-4.6z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white truncate">Vida Pet Grooming</h1>
+          <p class="text-[11px] font-medium text-brand-600 dark:text-brand-400 truncate" data-i18n="brandSubtitle">Grooming Móvil</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button onclick="switchTab('appointments')" data-nav="appointments" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="navAppointments">Agenda de Citas</span>
+        </button>
+        <button onclick="switchTab('clients')" data-nav="clients" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="navClients">Clientes</span>
+        </button>
+        <button onclick="switchTab('route')" data-nav="route" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="navRoute">Ruta GPS</span>
+        </button>
+        <button onclick="switchTab('finances')" data-nav="finances" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="navFinances">Finanzas y Gastos</span>
+        </button>
+        <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="navSettings">Pagos y Servicios</span>
+        </button>
+        <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="navAi">Asistente IA</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="openProfileModal()" class="w-full p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 text-left transition-colors">
+          <div class="relative w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span id="sidebar-sync-dot" class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-label" class="text-xs font-bold text-slate-900 dark:text-white truncate">Iniciar Sesión</p>
+            <p id="sidebar-sync-text" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Sin sincronizar</p>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center text-white shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="7.5" cy="8.5" r="2"/>
+              <circle cx="12" cy="6.5" r="2"/>
+              <circle cx="16.5" cy="8.5" r="2"/>
+              <circle cx="19" cy="12.5" r="1.8"/>
+              <circle cx="5" cy="12.5" r="1.8"/>
+              <path d="M12 11c-2.6 0-5 2.1-5 4.6 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.7.6.4 1.3.7 2.1.7 1.6 0 2.9-1.3 2.9-2.9 0-2.5-2.4-4.6-5-4.6z"/>
+            </svg>
+          </div>
+          <h2 id="header-title" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate">Agenda de Citas</h2>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Live Cloud Sync Badge -->
+          <button id="header-sync-pill" onclick="openProfileModal()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition-colors" title="Estado de sincronización en la nube">
+            <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="header-sync-text" data-i18n="syncLive">En vivo</span>
+          </button>
+
+          <!-- Install PWA App Button -->
+          <button id="btn-header-install" onclick="openInstallModal()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/40 dark:hover:bg-brand-900/60 border border-brand-200/80 dark:border-brand-800/70 text-brand-700 dark:text-brand-300 text-xs font-semibold transition-colors" title="Instalar App / Install App">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline" data-i18n="installApp">Instalar App</span>
+          </button>
+
+          <button onclick="toggleLanguage()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors" title="Idioma / Language">
+            <span id="lang-badge">ES</span>
+          </button>
+
+          <button id="btn-theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Tema / Theme">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden text-amber-400"></i>
+          </button>
+
+          <!-- Auth / Sign In Button (Visible on Mobile & Desktop) -->
+          <button id="btn-header-auth" onclick="handleHeaderAuthClick()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-colors">
+            <i id="header-auth-icon" data-lucide="log-in" class="w-3.5 h-3.5"></i>
+            <span id="header-auth-label" class="max-w-[110px] truncate" data-i18n="signIn">Iniciar Sesión</span>
+          </button>
+
+          <!-- Mobile Profile Button -->
+          <button onclick="openProfileModal()" class="lg:hidden relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Perfil / Profile">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span id="mobile-sync-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEWS CONTAINER -->
+      <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- ==================== VIEW 1: APPOINTMENTS ==================== -->
+        <section id="view-appointments" class="view-section space-y-5 animate-fade-in">
+          <!-- Top Action Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <input type="date" id="filter-date" onchange="renderAppointments()" class="px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <button onclick="setFilterToday()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" data-i18n="today">Hoy</button>
+              <button onclick="clearDateFilter()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" data-i18n="allDates">Todas</button>
+            </div>
+            <button onclick="openAppointmentModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span data-i18n="newAppointment">Nueva Cita</span>
+            </button>
+          </div>
+
+          <!-- Quick KPI Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="scheduledCount">Citas Mostradas</p>
+              <p id="kpi-apt-count" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="completedCount">Completadas</p>
+              <p id="kpi-apt-completed" class="text-2xl font-extrabold text-brand-600 dark:text-brand-400 mt-1">0</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="estimatedTotal">Total Estimado</p>
+              <p id="kpi-apt-revenue" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">$0.00</p>
+            </div>
+          </div>
+
+          <!-- Appointments List -->
+          <div id="appointments-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== VIEW 2: CLIENTS ==================== -->
+        <section id="view-clients" class="view-section hidden space-y-5 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="client-search" oninput="renderClients()" class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" data-i18n-placeholder="searchClientsPlaceholder" placeholder="Buscar por cliente, mascota, teléfono o dirección..." />
+            </div>
+            <button onclick="openClientModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span data-i18n="newClient">Nuevo Cliente</span>
+            </button>
+          </div>
+
+          <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== VIEW 3: GPS ROUTE ==================== -->
+        <section id="view-route" class="view-section hidden space-y-5 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-2.5">
+              <label class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="routeDate">Fecha de Ruta:</label>
+              <input type="date" id="route-date" onchange="renderRoute()" class="px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <button onclick="openFullRouteMaps()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+              <span data-i18n="openFullRoute">Abrir Ruta Completa en Google Maps</span>
+            </button>
+          </div>
+
+          <div id="route-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== VIEW 4: FINANCES ==================== -->
+        <section id="view-finances" class="view-section hidden space-y-5 animate-fade-in">
+          <!-- Period Filter & Add Expense -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <button onclick="setFinancePeriod('daily')" data-period="daily" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-i18n="daily">Diario</button>
+              <button onclick="setFinancePeriod('weekly')" data-period="weekly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-i18n="weekly">Semanal</button>
+              <button onclick="setFinancePeriod('monthly')" data-period="monthly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-i18n="monthly">Mensual</button>
+              <button onclick="setFinancePeriod('yearly')" data-period="yearly" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-i18n="yearly">Anual</button>
+            </div>
+            <button onclick="openExpenseModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition-colors">
+              <i data-lucide="minus-circle" class="w-4 h-4"></i>
+              <span data-i18n="addExpense">Registrar Gasto</span>
+            </button>
+          </div>
+
+          <!-- Financial Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="grossIncome">Ingresos Brutos</p>
+                <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="fin-gross" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">$0.00</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="totalExpenses">Gastos Totales</p>
+                <span class="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400">
+                  <i data-lucide="trending-down" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="fin-expenses" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-2">$0.00</p>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400" data-i18n="netProfit">Ganancia Neta</p>
+                <span class="p-2 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="fin-net" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">$0.00</p>
+            </div>
+          </div>
+
+          <!-- Chart & Category Breakdown -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-4" data-i18n="financeOverview">Resumen Financiero</h3>
+              <div class="relative h-64 w-full">
+                <canvas id="finance-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-4" data-i18n="expensesByCategory">Gastos por Categoría</h3>
+              <div id="expense-categories-list" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- Recent Expenses Table -->
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-4" data-i18n="recentExpenses">Historial de Gastos</h3>
+            <div id="expenses-list" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: SETTINGS (PAYMENTS & SERVICES) ==================== -->
+        <section id="view-settings" class="view-section hidden space-y-5 animate-fade-in">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Payment Accounts -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="credit-card" class="w-4 h-4 text-brand-500"></i>
+                  <span data-i18n="paymentMethods">Cuentas de Cobro</span>
+                </h3>
+                <button onclick="savePaymentSettings()" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors" data-i18n="save">Guardar</button>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="paymentHint">Guarda tus cuentas para copiarlas rápidamente y enviarlas a tus clientes.</p>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Zelle</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pay-zelle" class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="correo@zelle.com o teléfono" />
+                    <button onclick="copyPayment('pay-zelle', 'Zelle')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Copiar">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">PayPal</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pay-paypal" class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="paypal.me/vidapet" />
+                    <button onclick="copyPayment('pay-paypal', 'PayPal')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Copiar">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cash App</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pay-cashapp" class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="$VidaPetGrooming" />
+                    <button onclick="copyPayment('pay-cashapp', 'Cash App')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Copiar">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Venmo</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pay-venmo" class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="@vidapetgrooming" />
+                    <button onclick="copyPayment('pay-venmo', 'Venmo')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Copiar">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Services Catalog -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                  <i data-lucide="scissors" class="w-4 h-4 text-brand-500"></i>
+                  <span data-i18n="serviceCatalog">Catálogo de Servicios</span>
+                </h3>
+              </div>
+
+              <form onsubmit="addService(event)" class="flex flex-col sm:flex-row gap-2">
+                <input type="text" id="new-service-name" required class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" data-i18n-placeholder="serviceNamePlaceholder" placeholder="Nombre del servicio (ej. Baño + Corte)" />
+                <input type="number" id="new-service-price" required min="0" step="0.01" class="w-full sm:w-28 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="$ Precio" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors" data-i18n="add">Agregar</button>
+              </form>
+
+              <div id="services-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: GEMINI AI ASSISTANT ==================== -->
+        <section id="view-ai" class="view-section hidden space-y-5 animate-fade-in">
+          <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-brand-500 flex items-center justify-center text-white shadow-md">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="aiTitle">Asistente Inteligente Gemini</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="aiSubtitle">Genera recordatorios amables, consejos de cuidado por raza o análisis financiero.</p>
+              </div>
+            </div>
+
+            <!-- AI Mode Selector -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="setAiMode('reminder')" data-aimode="reminder" class="ai-mode-btn p-3 rounded-xl border text-left transition-all">
+                <p class="text-xs font-bold" data-i18n="aiModeReminder">Recordatorio de Cita</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="aiModeReminderDesc">Mensaje listo para SMS o WhatsApp</p>
+              </button>
+              <button onclick="setAiMode('breed')" data-aimode="breed" class="ai-mode-btn p-3 rounded-xl border text-left transition-all">
+                <p class="text-xs font-bold" data-i18n="aiModeBreed">Consejos por Raza</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="aiModeBreedDesc">Cuidados, cepillado y corte ideal</p>
+              </button>
+              <button onclick="setAiMode('finance')" data-aimode="finance" class="ai-mode-btn p-3 rounded-xl border text-left transition-all">
+                <p class="text-xs font-bold" data-i18n="aiModeFinance">Análisis Financiero</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="aiModeFinanceDesc">Resumen de ingresos y consejos</p>
+              </button>
+            </div>
+
+            <!-- AI Input Area -->
+            <div id="ai-input-wrap" class="space-y-3">
+              <textarea id="ai-prompt" rows="3" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ej. Poodle Toy con pelo enredado, o nombre del cliente y mascota..."></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="btn-ai-generate" onclick="runAiAssistant()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white text-sm font-semibold shadow-sm transition-all">
+                <i data-lucide="wand-2" class="w-4 h-4"></i>
+                <span data-i18n="generateWithAi">Generar Respuesta</span>
+              </button>
+              <button onclick="copyAiResult()" id="btn-ai-copy" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span data-i18n="copyText">Copiar Texto</span>
+              </button>
+            </div>
+
+            <!-- AI Output Box -->
+            <div id="ai-output-box" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 grid grid-cols-6 gap-0.5">
+      <button onclick="switchTab('appointments')" data-nav-mobile="appointments" class="nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold">
+        <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="shortAppointments">Citas</span>
+      </button>
+      <button onclick="switchTab('clients')" data-nav-mobile="clients" class="nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold">
+        <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="shortClients">Clientes</span>
+      </button>
+      <button onclick="switchTab('route')" data-nav-mobile="route" class="nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold">
+        <i data-lucide="map-pin" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="shortRoute">Ruta</span>
+      </button>
+      <button onclick="switchTab('finances')" data-nav-mobile="finances" class="nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="shortFinances">Finanzas</span>
+      </button>
+      <button onclick="switchTab('settings')" data-nav-mobile="settings" class="nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold">
+        <i data-lucide="credit-card" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="shortSettings">Pagos</span>
+      </button>
+      <button onclick="switchTab('ai')" data-nav-mobile="ai" class="nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold">
+        <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i>
+        <span>IA</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Appointment Modal -->
+  <div id="modal-appointment" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in my-auto overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="modal-apt-title" class="font-bold text-base text-slate-900 dark:text-white" data-i18n="newAppointment">Nueva Cita</h3>
+        <button onclick="closeModal('modal-appointment')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-appointment" onsubmit="saveAppointment(event)" class="p-5 space-y-3.5 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="apt-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="clientName">Cliente *</label>
+            <input type="text" id="apt-client" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="petName">Mascota y Raza *</label>
+            <input type="text" id="apt-pet" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ej. Max (Poodle)" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="phone">Teléfono</label>
+            <input type="tel" id="apt-phone" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="(305) 555-0199" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="email">Correo</label>
+            <input type="email" id="apt-email" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="cliente@correo.com" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="address">Dirección (para GPS)</label>
+          <input type="text" id="apt-address" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="1234 SW 88th St, Miami, FL" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="date">Fecha *</label>
+            <input type="date" id="apt-date" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="time">Hora *</label>
+            <input type="time" id="apt-time" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="service">Servicio *</label>
+            <select id="apt-service" onchange="onServiceSelectChange()" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="price">Precio ($)</label>
+            <input type="number" id="apt-price" required min="0" step="0.01" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="paymentMethod">Método de Pago</label>
+            <select id="apt-payment" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Zelle">Zelle</option>
+              <option value="Efectivo / Cash">Efectivo / Cash</option>
+              <option value="Tarjeta / Card">Tarjeta / Card</option>
+              <option value="Cash App">Cash App</option>
+              <option value="Venmo">Venmo</option>
+              <option value="PayPal">PayPal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="status">Estado</label>
+            <select id="apt-status" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="pending" data-i18n="statusPending">Pendiente</option>
+              <option value="completed" data-i18n="statusCompleted">Completada</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="notes">Notas</label>
+          <textarea id="apt-notes" rows="2" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Alergias, comportamiento, estilo de corte..."></textarea>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-appointment')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold" data-i18n="cancel">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm" data-i18n="save">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Client Modal -->
+  <div id="modal-client" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="newClient">Nuevo Cliente</h3>
+        <button onclick="closeModal('modal-client')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-client" onsubmit="saveClient(event)" class="p-5 space-y-3.5">
+        <input type="hidden" id="cli-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="clientName">Cliente *</label>
+          <input type="text" id="cli-name" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="petName">Mascota y Raza *</label>
+          <input type="text" id="cli-pet" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="phone">Teléfono</label>
+            <input type="tel" id="cli-phone" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="email">Correo</label>
+            <input type="email" id="cli-email" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="address">Dirección</label>
+          <input type="text" id="cli-address" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold" data-i18n="cancel">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm" data-i18n="save">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Expense Modal -->
+  <div id="modal-expense" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="addExpense">Registrar Gasto</h3>
+        <button onclick="closeModal('modal-expense')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-expense" onsubmit="saveExpense(event)" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="expenseDesc">Descripción *</label>
+          <input type="text" id="exp-desc" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ej. Gasolina van, Shampoo hipoalergénico" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="amount">Monto ($) *</label>
+            <input type="number" id="exp-amount" required min="0.01" step="0.01" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="date">Fecha *</label>
+            <input type="date" id="exp-date" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="category">Categoría</label>
+          <select id="exp-category" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="Combustible">Combustible / Fuel</option>
+            <option value="Insumos">Insumos / Supplies</option>
+            <option value="Herramientas">Herramientas / Tools</option>
+            <option value="Mantenimiento">Mantenimiento / Maintenance</option>
+            <option value="Otros">Otros / Other</option>
+          </select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-expense')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold" data-i18n="cancel">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm" data-i18n="save">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Reminder Modal -->
+  <div id="modal-reminder" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="sendReminder">Enviar Recordatorio</h3>
+        <button onclick="closeModal('modal-reminder')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <textarea id="reminder-text" rows="5" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="sendReminderVia('sms')" class="py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i data-lucide="message-square" class="w-4 h-4"></i>
+            <span>SMS</span>
+          </button>
+          <button onclick="sendReminderVia('whatsapp')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>WhatsApp</span>
+          </button>
+          <button onclick="sendReminderVia('email')" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            <span>Email</span>
+          </button>
+          <button onclick="sendReminderVia('copy')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span data-i18n="copyText">Copiar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Client History Modal -->
+  <div id="modal-history" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="history-modal-title" class="font-bold text-base text-slate-900 dark:text-white" data-i18n="visitHistory">Historial de Visitas</h3>
+        <button onclick="closeModal('modal-history')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="history-list" class="p-5 space-y-2.5 max-h-96 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- 6. Profile Modal -->
+  <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="profileTitle">Perfil y Sincronización</h3>
+        <button onclick="closeModal('modal-profile')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+          <div class="w-11 h-11 rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
+            <i data-lucide="user" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p id="profile-status-text" class="text-sm font-bold text-slate-900 dark:text-white truncate">Modo local</p>
+            <p id="profile-uid-text" class="text-xs text-slate-500 dark:text-slate-400 truncate">Session ID: Local</p>
+          </div>
+        </div>
+
+        <!-- Real-Time Cloud Sync Details -->
+        <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+              <span id="profile-sync-mode" data-i18n="syncModeRealtime">Sincronización Web ↔ App</span>
+            </span>
+            <span id="profile-sync-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300" data-i18n="syncLive">En vivo</span>
+          </div>
+          <p id="profile-last-sync" class="text-[11px] text-emerald-700/80 dark:text-emerald-300/80"></p>
+          <button onclick="forceCloudSync()" class="mt-1 w-full py-1.5 px-3 rounded-lg bg-white dark:bg-slate-800 hover:bg-emerald-100/60 dark:hover:bg-slate-700 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            <span data-i18n="resyncNow">Resincronizar ahora</span>
+          </button>
+        </div>
+
+        <button onclick="copyUserId()" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span data-i18n="copyUid">Copiar ID de Usuario</span>
+        </button>
+
+        <button onclick="closeModal('modal-profile'); openInstallModal()" class="w-full py-2 px-4 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/30 dark:hover:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span data-i18n="installOnPhone">Instalar en Pantalla de Inicio</span>
+        </button>
+
+        <div class="pt-1 flex flex-col gap-2">
+          <button id="btn-profile-signin" onclick="closeModal('modal-profile'); openAuthModal('login')" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span data-i18n="signInOrRegister">Iniciar Sesión / Crear Cuenta</span>
+          </button>
+          <button id="btn-profile-signout" onclick="handleSignOut()" class="hidden w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span data-i18n="signOut">Cerrar Sesión</span>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="profileNote">
+          Tus citas, clientes, gastos y configuración de pagos se guardan automáticamente en tu dispositivo y se sincronizan si hay nube configurada.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Custom Confirmation Modal (replaces confirm()) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in p-5 space-y-4">
+      <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="confirmTitle">Confirmar acción</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold" data-i18n="cancel">Cancelar</button>
+        <button id="btn-confirm-ok" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold" data-i18n="delete">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. PWA Install Modal -->
+  <div id="modal-install-pwa" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-brand-500"></i>
+          <span data-i18n="installModalTitle">Instalar Vida Pet Grooming</span>
+        </h3>
+        <button onclick="closeModal('modal-install-pwa')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- App Icon Preview -->
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-gradient-to-br from-brand-50 to-emerald-50 dark:from-brand-950/30 dark:to-slate-800/60 border border-brand-200/70 dark:border-brand-800/40">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 shrink-0">
+            <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="7.5" cy="8.5" r="2"/>
+              <circle cx="12" cy="6.5" r="2"/>
+              <circle cx="16.5" cy="8.5" r="2"/>
+              <circle cx="19" cy="12.5" r="1.8"/>
+              <circle cx="5" cy="12.5" r="1.8"/>
+              <path d="M12 11c-2.6 0-5 2.1-5 4.6 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.7.6.4 1.3.7 2.1.7 1.6 0 2.9-1.3 2.9-2.9 0-2.5-2.4-4.6-5-4.6z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm text-slate-900 dark:text-white">Vida Pet Grooming</p>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-snug" data-i18n="installModalDesc">Agrégala a la pantalla de inicio de tu celular para abrirla como una app nativa, con ícono propio y datos sincronizados.</p>
+          </div>
+        </div>
+
+        <!-- Already Installed Banner -->
+        <div id="pwa-installed-badge" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+          <span data-i18n="pwaAlreadyInstalled">¡La aplicación ya está instalada en tu dispositivo!</span>
+        </div>
+
+        <!-- Native One-Click Install Button (Android / Desktop Chrome/Edge) -->
+        <button id="btn-pwa-native-install" onclick="triggerPwaInstall()" class="hidden w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 transition-colors">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span data-i18n="installNowBtn">Instalar Aplicación Ahora</span>
+        </button>
+
+        <!-- Manual Steps for iPhone & Android -->
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <p class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>🍎</span>
+              <span data-i18n="iosStepsTitle">iPhone / iPad (Safari)</span>
+            </p>
+            <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+              <li data-i18n="iosStep1">Abre esta página en Safari y toca el botón Compartir (cuadro con flecha hacia arriba).</li>
+              <li data-i18n="iosStep2">Desliza hacia abajo y selecciona "Agregar a inicio".</li>
+              <li data-i18n="iosStep3">Toca "Agregar" arriba a la derecha para ver el ícono de Vida Pet.</li>
+            </ol>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <p class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span>🤖</span>
+              <span data-i18n="androidStepsTitle">Android (Chrome)</span>
+            </p>
+            <ol class="list-decimal list-inside space-y-1 text-slate-600 dark:text-slate-300 leading-relaxed">
+              <li data-i18n="androidStep1">Toca el menú de tres puntos (⋮) en la esquina superior derecha de Chrome.</li>
+              <li data-i18n="androidStep2">Selecciona "Instalar aplicación" o "Agregar a la pantalla principal".</li>
+              <li data-i18n="androidStep3">Confirma tocando "Instalar" para abrirla desde tu pantalla de inicio.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== TRANSLATIONS (ES / EN) ====================
+    const I18N = {
+      es: {
+        brandSubtitle: "Grooming Móvil",
+        navAppointments: "Agenda de Citas",
+        navClients: "Clientes",
+        navRoute: "Ruta GPS",
+        navFinances: "Finanzas y Gastos",
+        navSettings: "Pagos y Servicios",
+        navAi: "Asistente IA",
+        shortAppointments: "Citas",
+        shortClients: "Clientes",
+        shortRoute: "Ruta",
+        shortFinances: "Finanzas",
+        shortSettings: "Pagos",
+        today: "Hoy",
+        allDates: "Todas",
+        newAppointment: "Nueva Cita",
+        editAppointment: "Editar Cita",
+        scheduledCount: "Citas Mostradas",
+        completedCount: "Completadas",
+        estimatedTotal: "Total Estimado",
+        searchClientsPlaceholder: "Buscar por cliente, mascota, teléfono o dirección...",
+        newClient: "Nuevo Cliente",
+        routeDate: "Fecha de Ruta:",
+        openFullRoute: "Abrir Ruta Completa en Google Maps",
+        daily: "Diario",
+        weekly: "Semanal",
+        monthly: "Mensual",
+        yearly: "Anual",
+        addExpense: "Registrar Gasto",
+        grossIncome: "Ingresos Brutos",
+        totalExpenses: "Gastos Totales",
+        netProfit: "Ganancia Neta",
+        financeOverview: "Resumen Financiero",
+        expensesByCategory: "Gastos por Categoría",
+        recentExpenses: "Historial de Gastos",
+        paymentMethods: "Cuentas de Cobro",
+        paymentHint: "Guarda tus cuentas para copiarlas rápidamente y enviarlas a tus clientes.",
+        serviceCatalog: "Catálogo de Servicios",
+        serviceNamePlaceholder: "Nombre del servicio (ej. Baño + Corte)",
+        add: "Agregar",
+        save: "Guardar",
+        cancel: "Cancelar",
+        delete: "Eliminar",
+        confirmTitle: "Confirmar acción",
+        aiTitle: "Asistente Inteligente Gemini",
+        aiSubtitle: "Genera recordatorios amables, consejos de cuidado por raza o análisis financiero.",
+        aiModeReminder: "Recordatorio de Cita",
+        aiModeReminderDesc: "Mensaje listo para SMS o WhatsApp",
+        aiModeBreed: "Consejos por Raza",
+        aiModeBreedDesc: "Cuidados, cepillado y corte ideal",
+        aiModeFinance: "Análisis Financiero",
+        aiModeFinanceDesc: "Resumen de ingresos y consejos",
+        generateWithAi: "Generar Respuesta",
+        copyText: "Copiar Texto",
+        clientName: "Cliente *",
+        petName: "Mascota y Raza *",
+        phone: "Teléfono",
+        email: "Correo",
+        address: "Dirección (para GPS)",
+        date: "Fecha *",
+        time: "Hora *",
+        service: "Servicio *",
+        price: "Precio ($)",
+        paymentMethod: "Método de Pago",
+        status: "Estado",
+        statusPending: "Pendiente",
+        statusCompleted: "Completada",
+        notes: "Notas",
+        expenseDesc: "Descripción *",
+        amount: "Monto ($) *",
+        category: "Categoría",
+        sendReminder: "Enviar Recordatorio",
+        visitHistory: "Historial de Visitas",
+        profileTitle: "Perfil y Sincronización",
+        copyUid: "Copiar ID de Usuario",
+        profileNote: "Tus citas, clientes, gastos y configuración de pagos se sincronizan automáticamente en la nube con tu cuenta, tanto en web como en tu celular.",
+        localMode: "Sin sincronizar",
+        cloudSync: "Sincronizado en la nube",
+        connected: "Conectado",
+        syncLive: "En vivo",
+        syncingNow: "Sincronizando...",
+        syncOffline: "Sin nube",
+        syncError: "Error al sincronizar con la nube. Intenta nuevamente.",
+        syncUpdatedRemote: "Cambios sincronizados desde otro dispositivo",
+        lastSyncLabel: "Última sincronización:",
+        resyncNow: "Resincronizar ahora",
+        resyncDone: "Datos sincronizados en tiempo real",
+        syncModeRealtime: "Sincronización Web ↔ App",
+        signIn: "Iniciar Sesión",
+        createAccount: "Crear Cuenta",
+        signInOrRegister: "Iniciar Sesión / Crear Cuenta",
+        signOut: "Cerrar Sesión",
+        accountAccess: "Acceso a tu Cuenta",
+        authGateSubtitle: "Inicia sesión para acceder a tu agenda, clientes y finanzas sincronizadas.",
+        fullName: "Nombre completo",
+        emailLabel: "Correo electrónico *",
+        passwordLabel: "Contraseña *",
+        forgotPassword: "¿Olvidaste tu contraseña?",
+        resetPasswordDesc: "Ingresa el correo de tu cuenta y te enviaremos un enlace para restablecer tu contraseña.",
+        sendResetLink: "Enviar enlace de recuperación",
+        backToLogin: "Volver a Iniciar Sesión",
+        resetEmailSent: "Te enviamos un correo para restablecer tu contraseña. Revisa tu bandeja de entrada o carpeta de spam.",
+        resetEmailNotFound: "No encontramos una cuenta registrada con ese correo.",
+        resetInvalidEmail: "Ingresa un correo electrónico válido.",
+        resetUnavailable: "La recuperación por correo requiere conexión activa con el servidor de cuentas.",
+        orContinueWith: "o",
+        continueWithGoogle: "Continuar con Google",
+        welcomeBack: "Sesión iniciada correctamente",
+        accountCreated: "Cuenta creada correctamente",
+        signedOutSuccess: "Has cerrado sesión",
+        guestSession: "Invitado (Clic para iniciar sesión)",
+        invalidCredentials: "Correo o contraseña incorrectos.",
+        emailInUse: "Este correo ya está registrado. Intenta iniciar sesión.",
+        weakPassword: "La contraseña debe tener al menos 6 caracteres.",
+        googleBlocked: "El acceso con Google no está disponible en esta vista previa. Usa tu correo y contraseña.",
+        noAppointments: "No hay citas registradas para esta fecha.",
+        noClients: "Aún no hay clientes registrados.",
+        noRouteStops: "No hay paradas con dirección para esta fecha.",
+        noExpenses: "No hay gastos registrados en este periodo.",
+        noHistory: "Este cliente aún no tiene citas registradas.",
+        copied: "Copiado al portapapeles",
+        savedSuccess: "Guardado correctamente",
+        deletedSuccess: "Eliminado correctamente",
+        confirmDeleteApt: "¿Deseas eliminar esta cita?",
+        confirmDeleteClient: "¿Deseas eliminar este cliente?",
+        confirmDeleteExpense: "¿Deseas eliminar este gasto?",
+        reminderBtn: "Recordatorio",
+        completeBtn: "Completar",
+        reopenBtn: "Reabrir",
+        scheduleBtn: "Agendar Cita",
+        historyBtn: "Historial",
+        installApp: "Instalar App",
+        installOnPhone: "Instalar en Pantalla de Inicio",
+        installModalTitle: "Instalar Vida Pet Grooming",
+        installModalDesc: "Agrégala a la pantalla de inicio de tu celular para abrirla como una app nativa, con ícono propio y datos sincronizados.",
+        installNowBtn: "Instalar Aplicación Ahora",
+        pwaAlreadyInstalled: "¡La aplicación ya está instalada en tu dispositivo!",
+        pwaInstalledToast: "¡Vida Pet Grooming instalada en tu pantalla de inicio!",
+        iosStepsTitle: "iPhone / iPad (Safari)",
+        iosStep1: "Abre esta página en Safari y toca el botón Compartir (cuadro con flecha hacia arriba).",
+        iosStep2: "Desliza hacia abajo y selecciona \"Agregar a inicio\".",
+        iosStep3: "Toca \"Agregar\" arriba a la derecha para ver el ícono de Vida Pet.",
+        androidStepsTitle: "Android (Chrome)",
+        androidStep1: "Toca el menú de tres puntos (⋮) en la esquina superior derecha de Chrome.",
+        androidStep2: "Selecciona \"Instalar aplicación\" o \"Agregar a la pantalla principal\".",
+        androidStep3: "Confirma tocando \"Instalar\" para abrirla desde tu pantalla de inicio.",
+      },
+      en: {
+        brandSubtitle: "Mobile Grooming",
+        navAppointments: "Appointments",
+        navClients: "Clients",
+        navRoute: "GPS Route",
+        navFinances: "Finances & Expenses",
+        navSettings: "Payments & Services",
+        navAi: "AI Assistant",
+        shortAppointments: "Appts",
+        shortClients: "Clients",
+        shortRoute: "Route",
+        shortFinances: "Finances",
+        shortSettings: "Payments",
+        today: "Today",
+        allDates: "All",
+        newAppointment: "New Appointment",
+        editAppointment: "Edit Appointment",
+        scheduledCount: "Shown Appts",
+        completedCount: "Completed",
+        estimatedTotal: "Estimated Total",
+        searchClientsPlaceholder: "Search by client, pet, phone or address...",
+        newClient: "New Client",
+        routeDate: "Route Date:",
+        openFullRoute: "Open Full Route in Google Maps",
+        daily: "Daily",
+        weekly: "Weekly",
+        monthly: "Monthly",
+        yearly: "Yearly",
+        addExpense: "Add Expense",
+        grossIncome: "Gross Income",
+        totalExpenses: "Total Expenses",
+        netProfit: "Net Profit",
+        financeOverview: "Financial Overview",
+        expensesByCategory: "Expenses by Category",
+        recentExpenses: "Expense History",
+        paymentMethods: "Payment Accounts",
+        paymentHint: "Save your accounts to quickly copy and send them to clients.",
+        serviceCatalog: "Services Catalog",
+        serviceNamePlaceholder: "Service name (e.g. Full Groom)",
+        add: "Add",
+        save: "Save",
+        cancel: "Cancel",
+        delete: "Delete",
+        confirmTitle: "Confirm action",
+        aiTitle: "Gemini AI Assistant",
+        aiSubtitle: "Generate friendly reminders, breed care tips, or financial summaries.",
+        aiModeReminder: "Appointment Reminder",
+        aiModeReminderDesc: "Ready-to-send SMS or WhatsApp text",
+        aiModeBreed: "Breed Care Tips",
+        aiModeBreedDesc: "Coat care, brushing and trim tips",
+        aiModeFinance: "Financial Analysis",
+        aiModeFinanceDesc: "Income summary & quick insights",
+        generateWithAi: "Generate Response",
+        copyText: "Copy Text",
+        clientName: "Client *",
+        petName: "Pet & Breed *",
+        phone: "Phone",
+        email: "Email",
+        address: "Address (for GPS)",
+        date: "Date *",
+        time: "Time *",
+        service: "Service *",
+        price: "Price ($)",
+        paymentMethod: "Payment Method",
+        status: "Status",
+        statusPending: "Pending",
+        statusCompleted: "Completed",
+        notes: "Notes",
+        expenseDesc: "Description *",
+        amount: "Amount ($) *",
+        category: "Category",
+        sendReminder: "Send Reminder",
+        visitHistory: "Visit History",
+        profileTitle: "Profile & Sync",
+        copyUid: "Copy User ID",
+        profileNote: "Your appointments, clients, expenses and payment settings automatically sync to the cloud under your account across both web and mobile.",
+        localMode: "Not synced",
+        cloudSync: "Cloud synced",
+        connected: "Connected",
+        syncLive: "Live",
+        syncingNow: "Syncing...",
+        syncOffline: "Offline",
+        syncError: "Cloud sync error. Please try again.",
+        syncUpdatedRemote: "Changes synced from another device",
+        lastSyncLabel: "Last synced:",
+        resyncNow: "Sync now",
+        resyncDone: "Data synced in real time",
+        syncModeRealtime: "Web ↔ App Real-Time Sync",
+        signIn: "Sign In",
+        createAccount: "Create Account",
+        signInOrRegister: "Sign In / Create Account",
+        signOut: "Sign Out",
+        accountAccess: "Account Access",
+        authGateSubtitle: "Sign in to access your synced schedule, clients, and finances.",
+        fullName: "Full name",
+        emailLabel: "Email address *",
+        passwordLabel: "Password *",
+        forgotPassword: "Forgot your password?",
+        resetPasswordDesc: "Enter your account email and we will send you a link to reset your password.",
+        sendResetLink: "Send reset link",
+        backToLogin: "Back to Sign In",
+        resetEmailSent: "Password reset email sent! Please check your inbox or spam folder.",
+        resetEmailNotFound: "No account found with that email address.",
+        resetInvalidEmail: "Please enter a valid email address.",
+        resetUnavailable: "Password recovery requires an active cloud authentication connection.",
+        orContinueWith: "or",
+        continueWithGoogle: "Continue with Google",
+        welcomeBack: "Signed in successfully",
+        accountCreated: "Account created successfully",
+        signedOutSuccess: "You have signed out",
+        guestSession: "Guest (Click to sign in)",
+        invalidCredentials: "Incorrect email or password.",
+        emailInUse: "This email is already registered. Try signing in.",
+        weakPassword: "Password must be at least 6 characters.",
+        googleBlocked: "Google Sign-In is unavailable in this preview. Please use email and password.",
+        noAppointments: "No appointments scheduled for this date.",
+        noClients: "No clients registered yet.",
+        noRouteStops: "No stops with an address for this date.",
+        noExpenses: "No expenses recorded for this period.",
+        noHistory: "This client has no appointments recorded yet.",
+        copied: "Copied to clipboard",
+        savedSuccess: "Saved successfully",
+        deletedSuccess: "Deleted successfully",
+        confirmDeleteApt: "Do you want to delete this appointment?",
+        confirmDeleteClient: "Do you want to delete this client?",
+        confirmDeleteExpense: "Do you want to delete this expense?",
+        reminderBtn: "Reminder",
+        completeBtn: "Complete",
+        reopenBtn: "Reopen",
+        scheduleBtn: "Book Appt",
+        historyBtn: "History",
+        installApp: "Install App",
+        installOnPhone: "Add to Home Screen",
+        installModalTitle: "Install Vida Pet Grooming",
+        installModalDesc: "Add it to your phone's home screen to open it like a native app with its own icon and synced cloud data.",
+        installNowBtn: "Install App Now",
+        pwaAlreadyInstalled: "The app is already installed on your device!",
+        pwaInstalledToast: "Vida Pet Grooming installed on your home screen!",
+        iosStepsTitle: "iPhone / iPad (Safari)",
+        iosStep1: "Open this page in Safari and tap the Share button (square with upward arrow).",
+        iosStep2: "Scroll down and tap \"Add to Home Screen\".",
+        iosStep3: "Tap \"Add\" in the top right to place the Vida Pet icon on your screen.",
+        androidStepsTitle: "Android (Chrome)",
+        androidStep1: "Tap the three-dot menu (⋮) in the top right corner of Chrome.",
+        androidStep2: "Select \"Install app\" or \"Add to Home screen\".",
+        androidStep3: "Confirm by tapping \"Install\" to launch it from your home screen.",
+      }
+    };
+
+    const DEFAULT_SERVICES = [
+      { id: 'srv-1', name: 'Baño Completo / Full Bath', price: 65 },
+      { id: 'srv-2', name: 'Baño + Corte / Full Groom', price: 85 },
+      { id: 'srv-3', name: 'Corte de Uñas + Oídos / Nails & Ears', price: 25 },
+      { id: 'srv-4', name: 'Deslanado / De-shedding Treatment', price: 95 },
+    ];
+
+    // ==================== STATE ====================
+    const state = {
+      lang: 'es',
+      theme: 'light',
+      activeTab: 'appointments',
+      financePeriod: 'monthly',
+      aiMode: 'reminder',
+      authTab: 'login',
+      account: null,
+      user: null,
+      activeUid: null,
+      cloudEnabled: false,
+      deviceId: `dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      syncScope: 'private', // 'private' (authenticated user UID) or 'workspace' (email-keyed cross-device sync)
+      workspaceId: null,
+      syncStatus: 'offline', // 'live' | 'syncing' | 'offline' | 'error'
+      lastSyncedAt: null,
+      activeReminderApt: null,
+      appointments: [],
+      clients: [],
+      expenses: [],
+      settings: {
+        payments: { zelle: '', paypal: '', cashapp: '', venmo: '' },
+        services: [...DEFAULT_SERVICES],
+        profile: null,
+        lang: 'es',
+        theme: 'light',
+      }
+    };
+
+    let auth = null;
+    let db = null;
+    let unsubscribes = [];
+    let financeChart = null;
+    let initialLoadFlags = { apt: false, cli: false, exp: false, set: false };
+    let lastRemoteToastAt = 0;
+    let deferredInstallPrompt = null;
+    let isStandaloneApp = false;
+
+    // ==================== PWA INSTALLABLE APP & CUSTOM ICON ====================
+    function createPwaIconSvg() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="100%" stop-color="#047857"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <g fill="#ffffff" transform="translate(64, 64) scale(16)">
+          <circle cx="7.5" cy="8.5" r="2"/>
+          <circle cx="12" cy="6.5" r="2"/>
+          <circle cx="16.5" cy="8.5" r="2"/>
+          <circle cx="19" cy="12.5" r="1.8"/>
+          <circle cx="5" cy="12.5" r="1.8"/>
+          <path d="M12 11c-2.6 0-5 2.1-5 4.6 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.7.6.4 1.3.7 2.1.7 1.6 0 2.9-1.3 2.9-2.9 0-2.5-2.4-4.6-5-4.6z"/>
+        </g>
+      </svg>`;
+    }
+
+    function generatePngIconBlobUrl(size, svgUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+            canvas.toBlob((blob) => {
+              resolve(blob ? URL.createObjectURL(blob) : svgUrl);
+            }, 'image/png');
+          } catch {
+            resolve(svgUrl);
+          }
+        };
+        img.onerror = () => resolve(svgUrl);
+        img.src = svgUrl;
+      });
+    }
+
+    async function initPWA() {
+      isStandaloneApp =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      // 1. Generate custom paw icon (SVG + PNG Blob URLs for Android/iOS)
+      const svgBlob = new Blob([createPwaIconSvg()], { type: 'image/svg+xml' });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      const iconLink = document.getElementById('pwa-icon-link');
+      if (iconLink) iconLink.href = svgUrl;
+
+      const [png192Url, png512Url] = await Promise.all([
+        generatePngIconBlobUrl(192, svgUrl),
+        generatePngIconBlobUrl(512, svgUrl),
+      ]);
+
+      const appleIcon = document.getElementById('pwa-apple-icon');
+      if (appleIcon) appleIcon.href = png512Url;
+
+      // 2. Dynamically attach Web App Manifest
+      const manifest = {
+        name: 'Vida Pet Grooming',
+        short_name: 'Vida Pet',
+        description: 'Gestión móvil de citas, clientes, ruta GPS y finanzas para Vida Pet Grooming.',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#059669',
+        orientation: 'portrait',
+        icons: [
+          { src: png192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: png512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: svgUrl, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.getElementById('pwa-manifest-link');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+      // 3. Listen for native install prompt (Android Chrome / Desktop Edge & Chrome)
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallModalUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        isStandaloneApp = true;
+        updateInstallModalUI();
+        showToast(t('pwaInstalledToast'));
+      });
+
+      updateInstallModalUI();
+    }
+
+    function updateInstallModalUI() {
+      const nativeBtn = document.getElementById('btn-pwa-native-install');
+      const installedBadge = document.getElementById('pwa-installed-badge');
+      const headerBtn = document.getElementById('btn-header-install');
+
+      if (installedBadge) {
+        installedBadge.classList.toggle('hidden', !isStandaloneApp);
+      }
+      if (nativeBtn) {
+        nativeBtn.classList.toggle('hidden', !deferredInstallPrompt || isStandaloneApp);
+      }
+      if (headerBtn) {
+        headerBtn.classList.toggle('hidden', isStandaloneApp);
+      }
+    }
+
+    window.openInstallModal = function () {
+      updateInstallModalUI();
+      openModal('modal-install-pwa');
+    };
+
+    window.triggerPwaInstall = async function () {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          closeModal('modal-install-pwa');
+        }
+        updateInstallModalUI();
+      } catch (err) {
+        console.warn('PWA install prompt error:', err);
+      }
+    };
+
+    // ==================== HELPERS ====================
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatTime12h(time24) {
+      if (!time24) return '';
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function formatCurrency(val) {
+      const n = Number(val) || 0;
+      return `$${n.toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function generateId(prefix) {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function copyTextToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(t('copied'));
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colorCls =
+        type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white dark:bg-slate-700'
+          : 'bg-brand-600 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg animate-fade-in ${colorCls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3000);
+    }
+
+    function resetSessionData() {
+      state.appointments = [];
+      state.clients = [];
+      state.expenses = [];
+      state.settings = {
+        payments: { zelle: '', paypal: '', cashapp: '', venmo: '' },
+        services: [...DEFAULT_SERVICES],
+        profile: null,
+        lang: state.lang,
+        theme: state.theme,
+      };
+    }
+
+    // ==================== FIREBASE CLOUD SYNC ====================
+    function computeWorkspaceId(email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      if (!normalized) return null;
+      // Deterministic lightweight hash + sanitized prefix so Web & App share the exact same key
+      let hash = 5381;
+      for (let i = 0; i < normalized.length; i++) {
+        hash = ((hash << 5) + hash) ^ normalized.charCodeAt(i);
+      }
+      const clean = normalized.replace(/[^a-z0-9]/g, '').slice(0, 16) || 'user';
+      return `ws_${clean}_${(hash >>> 0).toString(36)}`;
+    }
+
+    function updateSyncStatusUI() {
+      const pill = document.getElementById('header-sync-pill');
+      const dot = document.getElementById('header-sync-dot');
+      const text = document.getElementById('header-sync-text');
+      const profileBadge = document.getElementById('profile-sync-badge');
+      const lastSyncEl = document.getElementById('profile-last-sync');
+
+      if (pill && dot && text) {
+        if (state.syncStatus === 'syncing') {
+          pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/30 border border-blue-200/80 dark:border-blue-800/70 text-blue-700 dark:text-blue-300 text-[11px] font-semibold transition-colors';
+          dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-ping';
+          text.textContent = t('syncingNow');
+        } else if (state.syncStatus === 'live') {
+          pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition-colors';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          text.textContent = t('syncLive');
+        } else {
+          pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200/80 dark:border-amber-800/70 text-amber-700 dark:text-amber-300 text-[11px] font-semibold transition-colors';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          text.textContent = t('syncOffline');
+        }
+      }
+
+      if (profileBadge) {
+        profileBadge.textContent =
+          state.syncStatus === 'syncing'
+            ? t('syncingNow')
+            : state.syncStatus === 'live'
+            ? t('syncLive')
+            : t('syncOffline');
+      }
+
+      if (lastSyncEl) {
+        if (state.lastSyncedAt) {
+          const timeStr = state.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          lastSyncEl.textContent = `${t('lastSyncLabel')} ${timeStr}`;
+        } else {
+          lastSyncEl.textContent = state.cloudEnabled ? t('cloudSync') : t('localMode');
+        }
+      }
+    }
+
+    function setSyncStatus(status) {
+      state.syncStatus = status;
+      if (status === 'live') {
+        state.lastSyncedAt = new Date();
+      }
+      updateSyncStatusUI();
+    }
+
+    function notifyRemoteSyncIfNeeded() {
+      const now = Date.now();
+      if (now - lastRemoteToastAt > 2500) {
+        lastRemoteToastAt = now;
+        showToast(t('syncUpdatedRemote'), 'info');
+      }
+    }
+
+    async function runCloudWrite(operation) {
+      if (!db || !state.user) return false;
+      setSyncStatus('syncing');
+      try {
+        await operation();
+        setSyncStatus('live');
+        return true;
+      } catch (err) {
+        console.error('Cloud write error:', err);
+        setSyncStatus('error');
+        showToast(t('syncError'), 'error');
+        return false;
+      }
+    }
+
+    async function initCloudIfConfigured() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncStatus('offline');
+          return;
+        }
+        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
+        } else if (!auth.currentUser) {
+          await signInAnonymously(auth).catch(() => {});
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          const prevUid = state.activeUid;
+          state.user = user;
+          state.cloudEnabled = !!user;
+          state.activeUid = user ? user.uid : null;
+
+          if (user && user.email) {
+            state.account = {
+              name: user.displayName || user.email.split('@')[0],
+              email: user.email,
+              provider: user.providerData?.[0]?.providerId || 'email',
+            };
+            state.syncScope = 'private';
+            state.workspaceId = user.uid;
+          } else if (!user) {
+            state.account = null;
+            state.syncScope = 'private';
+            state.workspaceId = null;
+          }
+
+          updateAuthUI();
+
+          if (user && (user.uid !== prevUid || unsubscribes.length === 0)) {
+            resetSessionData();
+            renderAll();
+            setupFirestoreListeners();
+          } else if (!user) {
+            unsubscribes.forEach((fn) => fn && fn());
+            unsubscribes = [];
+            resetSessionData();
+            setSyncStatus('offline');
+            renderAll();
+          }
+        });
+      } catch (err) {
+        console.warn('Cloud initialization warning:', err);
+        setSyncStatus('offline');
+      }
+    }
+
+    function getAppId() {
+      return typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
+    }
+
+    // Strict Firestore paths:
+    // - Private authenticated account: /artifacts/{appId}/users/{uid}/{colName}
+    // - Cross-device email workspace (when Email/Password provider is disabled in preview): /artifacts/{appId}/public/data/vidapet_{colName}
+    function getSyncCollection(colName) {
+      if (state.syncScope === 'workspace' && state.workspaceId) {
+        return collection(db, 'artifacts', getAppId(), 'public', 'data', `vidapet_${colName}`);
+      }
+      return collection(db, 'artifacts', getAppId(), 'users', state.user.uid, colName);
+    }
+
+    function getSyncDoc(colName, docId) {
+      if (state.syncScope === 'workspace' && state.workspaceId) {
+        return doc(db, 'artifacts', getAppId(), 'public', 'data', `vidapet_${colName}`, docId);
+      }
+      return doc(db, 'artifacts', getAppId(), 'users', state.user.uid, colName, docId);
+    }
+
+    function getSettingsDocRef() {
+      if (state.syncScope === 'workspace' && state.workspaceId) {
+        return doc(db, 'artifacts', getAppId(), 'public', 'data', 'vidapet_config', state.workspaceId);
+      }
+      return doc(db, 'artifacts', getAppId(), 'users', state.user.uid, 'config', 'main');
+    }
+
+    function withSyncMeta(payload) {
+      const enriched = {
+        ...payload,
+        updatedAt: new Date().toISOString(),
+        updatedByDevice: state.deviceId,
+      };
+      if (state.syncScope === 'workspace' && state.workspaceId) {
+        enriched.workspaceId = state.workspaceId;
+      }
+      return enriched;
+    }
+
+    function filterByWorkspace(docs) {
+      if (state.syncScope === 'workspace' && state.workspaceId) {
+        return docs.filter((d) => d.workspaceId === state.workspaceId);
+      }
+      return docs;
+    }
+
+    function hasRemoteChange(snap) {
+      return snap.docChanges().some((chg) => {
+        const data = chg.doc.data();
+        if (state.syncScope === 'workspace' && data?.workspaceId !== state.workspaceId) return false;
+        return data?.updatedByDevice && data.updatedByDevice !== state.deviceId;
+      });
+    }
+
+    function setupFirestoreListeners() {
+      unsubscribes.forEach((fn) => fn && fn());
+      unsubscribes = [];
+      if (!db || !state.user) {
+        setSyncStatus('offline');
+        return;
+      }
+
+      initialLoadFlags = { apt: false, cli: false, exp: false, set: false };
+      setSyncStatus('syncing');
+
+      const aptCol = getSyncCollection('appointments');
+      const cliCol = getSyncCollection('clients');
+      const expCol = getSyncCollection('expenses');
+      const settingsDoc = getSettingsDocRef();
+
+      unsubscribes.push(
+        onSnapshot(aptCol, (snap) => {
+          const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.appointments = filterByWorkspace(allDocs);
+          if (initialLoadFlags.apt && hasRemoteChange(snap)) {
+            notifyRemoteSyncIfNeeded();
+          }
+          initialLoadFlags.apt = true;
+          setSyncStatus('live');
+          renderAll();
+        }, (err) => {
+          console.error('Appointments listener error:', err);
+          setSyncStatus('error');
+        }),
+
+        onSnapshot(cliCol, (snap) => {
+          const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.clients = filterByWorkspace(allDocs);
+          if (initialLoadFlags.cli && hasRemoteChange(snap)) {
+            notifyRemoteSyncIfNeeded();
+          }
+          initialLoadFlags.cli = true;
+          setSyncStatus('live');
+          renderClients();
+        }, (err) => {
+          console.error('Clients listener error:', err);
+          setSyncStatus('error');
+        }),
+
+        onSnapshot(expCol, (snap) => {
+          const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          state.expenses = filterByWorkspace(allDocs);
+          if (initialLoadFlags.exp && hasRemoteChange(snap)) {
+            notifyRemoteSyncIfNeeded();
+          }
+          initialLoadFlags.exp = true;
+          setSyncStatus('live');
+          renderFinances();
+        }, (err) => {
+          console.error('Expenses listener error:', err);
+          setSyncStatus('error');
+        }),
+
+        onSnapshot(settingsDoc, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (initialLoadFlags.set && data.updatedByDevice && data.updatedByDevice !== state.deviceId) {
+              notifyRemoteSyncIfNeeded();
+            }
+            state.settings = {
+              payments: data.payments || { zelle: '', paypal: '', cashapp: '', venmo: '' },
+              services: Array.isArray(data.services) && data.services.length > 0 ? data.services : [...DEFAULT_SERVICES],
+              profile: data.profile || null,
+              lang: data.lang || state.lang,
+              theme: data.theme || state.theme,
+            };
+            if (data.theme && data.theme !== state.theme) {
+              state.theme = data.theme;
+              applyTheme();
+            }
+            if (data.lang && data.lang !== state.lang) {
+              state.lang = data.lang;
+              applyLanguage();
+            }
+            if (!state.account && data.profile && data.profile.email) {
+              state.account = data.profile;
+              updateAuthUI();
+            }
+          } else {
+            setDoc(settingsDoc, withSyncMeta(state.settings), { merge: true }).catch(() => {});
+          }
+          initialLoadFlags.set = true;
+          setSyncStatus('live');
+          renderSettings();
+        }, (err) => {
+          console.error('Settings listener error:', err);
+          setSyncStatus('error');
+        })
+      );
+    }
+
+    window.forceCloudSync = function () {
+      if (!db || !state.user) {
+        showToast(t('localMode'), 'info');
+        return;
+      }
+      setupFirestoreListeners();
+      showToast(t('resyncDone'));
+    };
+
+    async function persistSettings() {
+      if (!db || !state.user) return;
+      const settingsDoc = getSettingsDocRef();
+      await runCloudWrite(() => setDoc(settingsDoc, withSyncMeta(state.settings), { merge: true }));
+    }
+
+    // ==================== THEME & LANGUAGE ====================
+    function applyTheme() {
+      const html = document.documentElement;
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      const gateMoon = document.getElementById('gate-theme-moon');
+      const gateSun = document.getElementById('gate-theme-sun');
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+        moon.classList.add('hidden');
+        sun.classList.remove('hidden');
+        if (gateMoon) gateMoon.classList.add('hidden');
+        if (gateSun) gateSun.classList.remove('hidden');
+      } else {
+        html.classList.remove('dark');
+        moon.classList.remove('hidden');
+        sun.classList.add('hidden');
+        if (gateMoon) gateMoon.classList.remove('hidden');
+        if (gateSun) gateSun.classList.add('hidden');
+      }
+      if (state.activeTab === 'finances') {
+        renderFinanceChart();
+      }
+    }
+
+    window.toggleTheme = function () {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      state.settings.theme = state.theme;
+      applyTheme();
+      persistSettings().catch(() => {});
+    };
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      const langBadge = document.getElementById('lang-badge');
+      if (langBadge) langBadge.textContent = state.lang.toUpperCase();
+      const gateLangBadge = document.getElementById('gate-lang-badge');
+      if (gateLangBadge) gateLangBadge.textContent = state.lang.toUpperCase();
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.placeholder = t(key);
+      });
+      updateHeaderTitle();
+      updateAuthUI();
+      renderAll();
+    }
+
+    window.toggleLanguage = function () {
+      state.lang = state.lang === 'es' ? 'en' : 'es';
+      state.settings.lang = state.lang;
+      applyLanguage();
+      persistSettings().catch(() => {});
+    };
+
+    // ==================== NAVIGATION ====================
+    function updateHeaderTitle() {
+      const map = {
+        appointments: 'navAppointments',
+        clients: 'navClients',
+        route: 'navRoute',
+        finances: 'navFinances',
+        settings: 'navSettings',
+        ai: 'navAi',
+      };
+      document.getElementById('header-title').textContent = t(map[state.activeTab] || 'navAppointments');
+    }
+
+    window.switchTab = function (tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.view-section').forEach((sec) => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`view-${tab}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      // Desktop nav styles
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-nav') === tab;
+        btn.className = isActive
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 transition-all'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all';
+      });
+
+      // Mobile nav styles
+      document.querySelectorAll('.nav-mobile-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-nav-mobile') === tab;
+        btn.className = isActive
+          ? 'nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30'
+          : 'nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-slate-400';
+      });
+
+      updateHeaderTitle();
+      if (tab === 'finances') renderFinances();
+      if (tab === 'route') renderRoute();
+      if (tab === 'ai') updateAiModeUI();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    // ==================== MODALS ====================
+    window.openModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeModal = function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    };
+
+    function askConfirm(message, onConfirm) {
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('btn-confirm-ok');
+      okBtn.onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      openModal('modal-confirm');
+    }
+
+    // ==================== AUTHENTICATION & PROFILE ====================
+    function updateAuthUI() {
+      const authGate = document.getElementById('auth-gate');
+      const appShell = document.getElementById('app-shell');
+      const dotDesktop = document.getElementById('sidebar-sync-dot');
+      const dotMobile = document.getElementById('mobile-sync-dot');
+      const userLabel = document.getElementById('sidebar-user-label');
+      const syncText = document.getElementById('sidebar-sync-text');
+      const headerAuthBtn = document.getElementById('btn-header-auth');
+      const headerAuthLabel = document.getElementById('header-auth-label');
+      const headerAuthIcon = document.getElementById('header-auth-icon');
+
+      if (state.account) {
+        if (authGate) authGate.classList.add('hidden');
+        if (appShell) appShell.classList.remove('hidden');
+        headerAuthBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/40 dark:hover:bg-brand-900/60 text-brand-700 dark:text-brand-300 transition-colors';
+        headerAuthLabel.textContent = state.account.name || state.account.email;
+        headerAuthIcon.setAttribute('data-lucide', 'user-check');
+      } else {
+        if (authGate) authGate.classList.remove('hidden');
+        if (appShell) appShell.classList.add('hidden');
+        headerAuthBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-colors';
+        headerAuthLabel.textContent = t('signIn');
+        headerAuthIcon.setAttribute('data-lucide', 'log-in');
+      }
+
+      if (state.user && state.cloudEnabled) {
+        dotDesktop.className = 'absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900';
+        dotMobile.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500';
+        userLabel.textContent = state.account ? state.account.name : t('guestSession');
+        syncText.textContent = state.account ? state.account.email : t('cloudSync');
+      } else {
+        dotDesktop.className = 'absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-white dark:ring-slate-900';
+        dotMobile.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400';
+        userLabel.textContent = state.account ? state.account.name : t('signIn');
+        syncText.textContent = state.account ? state.account.email : t('localMode');
+      }
+      updateSyncStatusUI();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.handleHeaderAuthClick = function () {
+      if (state.account) {
+        openProfileModal();
+      } else {
+        openAuthModal('login');
+      }
+    };
+
+    window.openAuthModal = function (tab = 'login') {
+      document.getElementById('form-auth').reset();
+      document.getElementById('auth-error-box').classList.add('hidden');
+      document.getElementById('auth-success-box').classList.add('hidden');
+      switchAuthTab(tab);
+      const authGate = document.getElementById('auth-gate');
+      const appShell = document.getElementById('app-shell');
+      if (authGate) authGate.classList.remove('hidden');
+      if (appShell) appShell.classList.add('hidden');
+    };
+
+    window.switchAuthTab = function (tab) {
+      state.authTab = tab;
+      const loginBtn = document.getElementById('tab-auth-login');
+      const regBtn = document.getElementById('tab-auth-register');
+      const nameWrap = document.getElementById('auth-name-wrap');
+      const passwordWrap = document.getElementById('auth-password-wrap');
+      const passwordInput = document.getElementById('auth-password');
+      const forgotBtn = document.getElementById('btn-forgot-password');
+      const resetDesc = document.getElementById('auth-reset-desc');
+      const backToLoginBtn = document.getElementById('btn-back-to-login');
+      const socialSection = document.getElementById('auth-social-section');
+      const submitText = document.getElementById('btn-auth-submit-text');
+
+      document.getElementById('auth-error-box').classList.add('hidden');
+      document.getElementById('auth-success-box').classList.add('hidden');
+
+      const activeCls = 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all';
+      const inactiveCls = 'py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all';
+
+      loginBtn.className = tab === 'login' ? activeCls : inactiveCls;
+      regBtn.className = tab === 'register' ? activeCls : inactiveCls;
+
+      const isReset = tab === 'reset';
+      nameWrap.classList.toggle('hidden', tab !== 'register');
+      passwordWrap.classList.toggle('hidden', isReset);
+      passwordInput.required = !isReset;
+      forgotBtn.classList.toggle('hidden', tab !== 'login');
+      resetDesc.classList.toggle('hidden', !isReset);
+      backToLoginBtn.classList.toggle('hidden', !isReset);
+      socialSection.classList.toggle('hidden', isReset);
+
+      if (isReset) {
+        submitText.textContent = t('sendResetLink');
+      } else {
+        submitText.textContent = tab === 'login' ? t('signIn') : t('createAccount');
+      }
+    };
+
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-error-box');
+      const successBox = document.getElementById('auth-success-box');
+      successBox.classList.add('hidden');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function showAuthSuccess(msg) {
+      const box = document.getElementById('auth-success-box');
+      const errBox = document.getElementById('auth-error-box');
+      errBox.classList.add('hidden');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    window.handleAuthSubmit = async function (e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+      const submitBtn = document.getElementById('btn-auth-submit');
+
+      document.getElementById('auth-error-box').classList.add('hidden');
+      document.getElementById('auth-success-box').classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-60');
+
+      try {
+        // Password recovery flow
+        if (state.authTab === 'reset') {
+          if (!auth) {
+            showAuthError(t('resetUnavailable'));
+            return;
+          }
+          await sendPasswordResetEmail(auth, email);
+          showAuthSuccess(t('resetEmailSent'));
+          return;
+        }
+
+        if (auth) {
+          if (state.authTab === 'register') {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            if (name) {
+              await updateProfile(cred.user, { displayName: name }).catch(() => {});
+            }
+            state.account = { name, email, provider: 'email' };
+            state.syncScope = 'private';
+            state.workspaceId = cred.user.uid;
+          } else {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            state.account = {
+              name: cred.user.displayName || email.split('@')[0],
+              email: cred.user.email || email,
+              provider: 'email',
+            };
+            state.syncScope = 'private';
+            state.workspaceId = cred.user.uid;
+          }
+        } else {
+          state.account = { name, email, provider: 'local' };
+        }
+
+        state.settings.profile = state.account;
+        await persistSettings().catch(() => {});
+        updateAuthUI();
+        renderAll();
+        showToast(state.authTab === 'register' ? t('accountCreated') : t('welcomeBack'));
+      } catch (err) {
+        const code = err?.code || '';
+        if (state.authTab === 'reset') {
+          if (code === 'auth/user-not-found') {
+            showAuthError(t('resetEmailNotFound'));
+          } else if (code === 'auth/invalid-email') {
+            showAuthError(t('resetInvalidEmail'));
+          } else {
+            showAuthError(err.message || t('resetUnavailable'));
+          }
+        } else if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
+          // Cross-device workspace sync keyed by normalized email so Web & App share all live data
+          state.account = { name, email, provider: 'workspace' };
+          state.syncScope = 'workspace';
+          state.workspaceId = computeWorkspaceId(email);
+          resetSessionData();
+          state.settings.profile = state.account;
+          setupFirestoreListeners();
+          await persistSettings().catch(() => {});
+          updateAuthUI();
+          renderAll();
+          showToast(state.authTab === 'register' ? t('accountCreated') : t('welcomeBack'));
+        } else if (code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-credential') {
+          showAuthError(t('invalidCredentials'));
+        } else if (code === 'auth/email-already-in-use') {
+          showAuthError(t('emailInUse'));
+        } else if (code === 'auth/weak-password') {
+          showAuthError(t('weakPassword'));
+        } else {
+          showAuthError(err.message || t('invalidCredentials'));
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-60');
+      }
+    };
+
+    window.handleGoogleSignIn = async function () {
+      document.getElementById('auth-error-box').classList.add('hidden');
+      if (!auth) {
+        showAuthError(t('googleBlocked'));
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const cred = await signInWithPopup(auth, provider);
+        state.account = {
+          name: cred.user.displayName || cred.user.email?.split('@')[0] || 'Usuario',
+          email: cred.user.email || '',
+          provider: 'google',
+        };
+        state.syncScope = 'private';
+        state.workspaceId = cred.user.uid;
+        state.settings.profile = state.account;
+        await persistSettings().catch(() => {});
+        updateAuthUI();
+        renderAll();
+        showToast(t('welcomeBack'));
+      } catch (err) {
+        if (err?.code !== 'auth/popup-closed-by-user') {
+          showAuthError(t('googleBlocked'));
+        }
+      }
+    };
+
+    window.handleSignOut = async function () {
+      try {
+        unsubscribes.forEach((fn) => fn && fn());
+        unsubscribes = [];
+        if (auth && state.user) {
+          if (state.user.isAnonymous) {
+            state.settings.profile = null;
+            await persistSettings().catch(() => {});
+          } else {
+            await signOut(auth);
+            await signInAnonymously(auth).catch(() => {});
+          }
+        }
+        state.account = null;
+        state.syncScope = 'private';
+        state.workspaceId = null;
+        resetSessionData();
+        document.getElementById('form-auth').reset();
+        switchAuthTab('login');
+        updateAuthUI();
+        renderAll();
+        closeModal('modal-profile');
+        showToast(t('signedOutSuccess'), 'info');
+      } catch (err) {
+        console.error('Sign out error:', err);
+      }
+    };
+
+    window.openProfileModal = function () {
+      const statusText = document.getElementById('profile-status-text');
+      const uidText = document.getElementById('profile-uid-text');
+      const signInBtn = document.getElementById('btn-profile-signin');
+      const signOutBtn = document.getElementById('btn-profile-signout');
+
+      if (state.account) {
+        statusText.textContent = state.account.name || t('connected');
+        uidText.textContent = `${state.account.email}${state.user ? ` • UID: ${state.user.uid}` : ''}`;
+        signInBtn.classList.add('hidden');
+        signOutBtn.classList.remove('hidden');
+      } else {
+        statusText.textContent = state.cloudEnabled ? t('guestSession') : t('localMode');
+        uidText.textContent = state.user ? `UID: ${state.user.uid}` : 'Session ID: Local';
+        signInBtn.classList.remove('hidden');
+        signOutBtn.classList.add('hidden');
+      }
+      updateSyncStatusUI();
+      openModal('modal-profile');
+    };
+
+    window.copyUserId = function () {
+      const uid = state.user ? state.user.uid : state.account ? state.account.email : 'local-session';
+      copyTextToClipboard(uid);
+    };
+
+    // ==================== APPOINTMENTS ====================
+    window.setFilterToday = function () {
+      document.getElementById('filter-date').value = getTodayISO();
+      renderAppointments();
+    };
+
+    window.clearDateFilter = function () {
+      document.getElementById('filter-date').value = '';
+      renderAppointments();
+    };
+
+    function populateServiceDropdown(selectedName = '') {
+      const select = document.getElementById('apt-service');
+      select.innerHTML = '';
+      state.settings.services.forEach((srv) => {
+        const opt = document.createElement('option');
+        opt.value = srv.name;
+        opt.textContent = `${srv.name} (${formatCurrency(srv.price)})`;
+        opt.dataset.price = srv.price;
+        if (srv.name === selectedName) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    window.onServiceSelectChange = function () {
+      const select = document.getElementById('apt-service');
+      const opt = select.options[select.selectedIndex];
+      if (opt && opt.dataset.price) {
+        document.getElementById('apt-price').value = opt.dataset.price;
+      }
+    };
+
+    window.openAppointmentModal = function (aptId = null, prefillClient = null) {
+      document.getElementById('form-appointment').reset();
+      populateServiceDropdown();
+
+      if (aptId) {
+        const apt = state.appointments.find((a) => a.id === aptId);
+        if (!apt) return;
+        document.getElementById('modal-apt-title').textContent = t('editAppointment');
+        document.getElementById('apt-id').value = apt.id;
+        document.getElementById('apt-client').value = apt.client || '';
+        document.getElementById('apt-pet').value = apt.pet || '';
+        document.getElementById('apt-phone').value = apt.phone || '';
+        document.getElementById('apt-email').value = apt.email || '';
+        document.getElementById('apt-address').value = apt.address || '';
+        document.getElementById('apt-date').value = apt.date || getTodayISO();
+        document.getElementById('apt-time').value = apt.time || '10:00';
+        populateServiceDropdown(apt.service);
+        document.getElementById('apt-price').value = apt.price || 0;
+        document.getElementById('apt-payment').value = apt.payment || 'Zelle';
+        document.getElementById('apt-status').value = apt.status || 'pending';
+        document.getElementById('apt-notes').value = apt.notes || '';
+      } else {
+        document.getElementById('modal-apt-title').textContent = t('newAppointment');
+        document.getElementById('apt-id').value = '';
+        document.getElementById('apt-date').value = document.getElementById('filter-date').value || getTodayISO();
+        document.getElementById('apt-time').value = '10:00';
+        onServiceSelectChange();
+        if (prefillClient) {
+          document.getElementById('apt-client').value = prefillClient.name || '';
+          document.getElementById('apt-pet').value = prefillClient.pet || '';
+          document.getElementById('apt-phone').value = prefillClient.phone || '';
+          document.getElementById('apt-email').value = prefillClient.email || '';
+          document.getElementById('apt-address').value = prefillClient.address || '';
+        }
+      }
+      openModal('modal-appointment');
+    };
+
+    window.saveAppointment = async function (e) {
+      e.preventDefault();
+      const id = document.getElementById('apt-id').value;
+      const data = {
+        client: document.getElementById('apt-client').value.trim(),
+        pet: document.getElementById('apt-pet').value.trim(),
+        phone: document.getElementById('apt-phone').value.trim(),
+        email: document.getElementById('apt-email').value.trim(),
+        address: document.getElementById('apt-address').value.trim(),
+        date: document.getElementById('apt-date').value,
+        time: document.getElementById('apt-time').value,
+        service: document.getElementById('apt-service').value,
+        price: parseFloat(document.getElementById('apt-price').value) || 0,
+        payment: document.getElementById('apt-payment').value,
+        status: document.getElementById('apt-status').value,
+        notes: document.getElementById('apt-notes').value.trim(),
+      };
+
+      // Also auto-register client if not in directory
+      const existsClient = state.clients.some(
+        (c) => c.name.toLowerCase() === data.client.toLowerCase() && c.pet.toLowerCase() === data.pet.toLowerCase()
+      );
+      if (!existsClient && data.client) {
+        const newCli = {
+          name: data.client,
+          pet: data.pet,
+          phone: data.phone,
+          email: data.email,
+          address: data.address,
+        };
+        if (db && state.user) {
+          await runCloudWrite(() => addDoc(getSyncCollection('clients'), withSyncMeta(newCli)));
+        } else {
+          state.clients.push({ id: generateId('cli'), ...newCli });
+        }
+      }
+
+      if (id) {
+        if (db && state.user) {
+          await runCloudWrite(() => updateDoc(getSyncDoc('appointments', id), withSyncMeta(data)));
+        } else {
+          const idx = state.appointments.findIndex((a) => a.id === id);
+          if (idx !== -1) state.appointments[idx] = { id, ...data };
+        }
+      } else {
+        if (db && state.user) {
+          await runCloudWrite(() => addDoc(getSyncCollection('appointments'), withSyncMeta(data)));
+        } else {
+          state.appointments.push({ id: generateId('apt'), ...data });
+        }
+      }
+
+      closeModal('modal-appointment');
+      renderAll();
+      showToast(t('savedSuccess'));
+    };
+
+    window.toggleAppointmentStatus = async function (id) {
+      const apt = state.appointments.find((a) => a.id === id);
+      if (!apt) return;
+      const newStatus = apt.status === 'completed' ? 'pending' : 'completed';
+      if (db && state.user) {
+        await runCloudWrite(() => updateDoc(getSyncDoc('appointments', id), withSyncMeta({ status: newStatus })));
+      } else {
+        apt.status = newStatus;
+      }
+      renderAll();
+    };
+
+    window.deleteAppointment = function (id) {
+      askConfirm(t('confirmDeleteApt'), async () => {
+        if (db && state.user) {
+          await runCloudWrite(() => deleteDoc(getSyncDoc('appointments', id)));
+        } else {
+          state.appointments = state.appointments.filter((a) => a.id !== id);
+        }
+        renderAll();
+        showToast(t('deletedSuccess'), 'info');
+      });
+    };
+
+    window.openReminderModal = function (aptId) {
+      const apt = state.appointments.find((a) => a.id === aptId);
+      if (!apt) return;
+      state.activeReminderApt = apt;
+      const timeStr = formatTime12h(apt.time);
+      const msg =
+        state.lang === 'es'
+          ? `¡Hola ${apt.client}! 🐾 Te recordamos la cita de grooming móvil de ${apt.pet} con Vida Pet Grooming el día ${apt.date} a las ${timeStr} (${apt.service} - ${formatCurrency(apt.price)}). Por favor respóndenos para confirmar. ¡Gracias!`
+          : `Hi ${apt.client}! 🐾 Friendly reminder of ${apt.pet}'s mobile grooming appointment with Vida Pet Grooming on ${apt.date} at ${timeStr} (${apt.service} - ${formatCurrency(apt.price)}). Please reply to confirm. Thank you!`;
+      document.getElementById('reminder-text').value = msg;
+      openModal('modal-reminder');
+    };
+
+    window.sendReminderVia = function (channel) {
+      const text = document.getElementById('reminder-text').value;
+      const apt = state.activeReminderApt || {};
+      const cleanPhone = (apt.phone || '').replace(/[^\d+]/g, '');
+
+      if (channel === 'copy') {
+        copyTextToClipboard(text);
+        return;
+      }
+      if (channel === 'sms') {
+        window.open(`sms:${cleanPhone}?body=${encodeURIComponent(text)}`, '_blank');
+      } else if (channel === 'whatsapp') {
+        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank');
+      } else if (channel === 'email') {
+        const subject = state.lang === 'es' ? 'Recordatorio de Cita — Vida Pet Grooming' : 'Appointment Reminder — Vida Pet Grooming';
+        window.open(`mailto:${apt.email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`, '_blank');
+      }
+    };
+
+    function renderAppointments() {
+      const list = document.getElementById('appointments-list');
+      const filterDate = document.getElementById('filter-date').value;
+
+      let filtered = [...state.appointments];
+      if (filterDate) {
+        filtered = filtered.filter((a) => a.date === filterDate);
+      }
+      filtered.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+      document.getElementById('kpi-apt-count').textContent = filtered.length;
+      document.getElementById('kpi-apt-completed').textContent = filtered.filter((a) => a.status === 'completed').length;
+      const totalRev = filtered.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+      document.getElementById('kpi-apt-revenue').textContent = formatCurrency(totalRev);
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+            <i data-lucide="calendar-x" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">${escapeHtml(t('noAppointments'))}</p>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = filtered
+        .map((apt) => {
+          const isDone = apt.status === 'completed';
+          const badgeCls = isDone
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+          return `
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">
+                    ${escapeHtml(apt.date)} • ${escapeHtml(formatTime12h(apt.time))}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${badgeCls}">
+                    ${escapeHtml(isDone ? t('statusCompleted') : t('statusPending'))}
+                  </span>
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(apt.price)} (${escapeHtml(apt.payment || 'Zelle')})</span>
+                </div>
+                <h4 class="font-bold text-base text-slate-900 dark:text-white truncate">
+                  ${escapeHtml(apt.client)} <span class="text-brand-600 dark:text-brand-400 font-semibold">— ${escapeHtml(apt.pet)}</span>
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(apt.service)}</p>
+                ${apt.address ? `<p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(apt.address)}</span></p>` : ''}
+                ${apt.notes ? `<p class="text-xs italic text-slate-500 dark:text-slate-400">"${escapeHtml(apt.notes)}"</p>` : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button onclick="openReminderModal('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(t('reminderBtn'))}</span>
+                </button>
+                <button onclick="toggleAppointmentStatus('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="${isDone ? 'rotate-ccw' : 'check-circle'}" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(isDone ? t('reopenBtn') : t('completeBtn'))}</span>
+                </button>
+                <button onclick="openAppointmentModal('${apt.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Editar">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteAppointment('${apt.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>`;
+        })
+        .join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== CLIENTS ====================
+    window.openClientModal = function (cliId = null) {
+      document.getElementById('form-client').reset();
+      if (cliId) {
+        const cli = state.clients.find((c) => c.id === cliId);
+        if (!cli) return;
+        document.getElementById('cli-id').value = cli.id;
+        document.getElementById('cli-name').value = cli.name || '';
+        document.getElementById('cli-pet').value = cli.pet || '';
+        document.getElementById('cli-phone').value = cli.phone || '';
+        document.getElementById('cli-email').value = cli.email || '';
+        document.getElementById('cli-address').value = cli.address || '';
+      } else {
+        document.getElementById('cli-id').value = '';
+      }
+      openModal('modal-client');
+    };
+
+    window.saveClient = async function (e) {
+      e.preventDefault();
+      const id = document.getElementById('cli-id').value;
+      const data = {
+        name: document.getElementById('cli-name').value.trim(),
+        pet: document.getElementById('cli-pet').value.trim(),
+        phone: document.getElementById('cli-phone').value.trim(),
+        email: document.getElementById('cli-email').value.trim(),
+        address: document.getElementById('cli-address').value.trim(),
+      };
+
+      if (id) {
+        if (db && state.user) {
+          await runCloudWrite(() => updateDoc(getSyncDoc('clients', id), withSyncMeta(data)));
+        } else {
+          const idx = state.clients.findIndex((c) => c.id === id);
+          if (idx !== -1) state.clients[idx] = { id, ...data };
+        }
+      } else {
+        if (db && state.user) {
+          await runCloudWrite(() => addDoc(getSyncCollection('clients'), withSyncMeta(data)));
+        } else {
+          state.clients.push({ id: generateId('cli'), ...data });
+        }
+      }
+
+      closeModal('modal-client');
+      renderClients();
+      showToast(t('savedSuccess'));
+    };
+
+    window.deleteClient = function (id) {
+      askConfirm(t('confirmDeleteClient'), async () => {
+        if (db && state.user) {
+          await runCloudWrite(() => deleteDoc(getSyncDoc('clients', id)));
+        } else {
+          state.clients = state.clients.filter((c) => c.id !== id);
+        }
+        renderClients();
+        showToast(t('deletedSuccess'), 'info');
+      });
+    };
+
+    window.bookForClient = function (cliId) {
+      const cli = state.clients.find((c) => c.id === cliId);
+      if (cli) openAppointmentModal(null, cli);
+    };
+
+    window.showClientHistory = function (cliId) {
+      const cli = state.clients.find((c) => c.id === cliId);
+      if (!cli) return;
+      document.getElementById('history-modal-title').textContent = `${t('visitHistory')}: ${cli.name}`;
+      const history = state.appointments
+        .filter((a) => a.client.toLowerCase() === cli.name.toLowerCase())
+        .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+      const container = document.getElementById('history-list');
+      if (history.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 text-center py-6">${escapeHtml(t('noHistory'))}</p>`;
+      } else {
+        container.innerHTML = history
+          .map(
+            (a) => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(a.date)} • ${escapeHtml(formatTime12h(a.time))}</p>
+              <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(a.service)}</p>
+            </div>
+            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">${formatCurrency(a.price)}</span>
+          </div>`
+          )
+          .join('');
+      }
+      openModal('modal-history');
+    };
+
+    function renderClients() {
+      const grid = document.getElementById('clients-grid');
+      const query = (document.getElementById('client-search').value || '').toLowerCase().trim();
+      const filtered = state.clients.filter((c) => {
+        if (!query) return true;
+        return `${c.name} ${c.pet} ${c.phone} ${c.address}`.toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+            <i data-lucide="users" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">${escapeHtml(t('noClients'))}</p>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (cli) => `
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h4 class="font-bold text-base text-slate-900 dark:text-white truncate">${escapeHtml(cli.name)}</h4>
+              <p class="text-xs font-semibold text-brand-600 dark:text-brand-400 truncate">🐾 ${escapeHtml(cli.pet)}</p>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="openClientModal('${cli.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteClient('${cli.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div class="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+            ${cli.phone ? `<p class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5"></i>${escapeHtml(cli.phone)}</p>` : ''}
+            ${cli.address ? `<p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span class="truncate">${escapeHtml(cli.address)}</span></p>` : ''}
+          </div>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <button onclick="bookForClient('${cli.id}')" class="flex-1 py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+              <span>${escapeHtml(t('scheduleBtn'))}</span>
+            </button>
+            <button onclick="showClientHistory('${cli.id}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              <span>${escapeHtml(t('historyBtn'))}</span>
+            </button>
+          </div>
+        </div>`
+        )
+        .join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== GPS ROUTE ====================
+    function getRouteStops() {
+      const date = document.getElementById('route-date').value || getTodayISO();
+      return state.appointments
+        .filter((a) => a.date === date && a.address && a.address.trim() !== '')
+        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    }
+
+    window.openFullRouteMaps = function () {
+      const stops = getRouteStops();
+      if (stops.length === 0) {
+        showToast(t('noRouteStops'), 'info');
+        return;
+      }
+      const dest = encodeURIComponent(stops[stops.length - 1].address);
+      const waypoints = stops
+        .slice(0, -1)
+        .map((s) => encodeURIComponent(s.address))
+        .join('|');
+      const url = waypoints
+        ? `https://www.google.com/maps/dir/?api=1&destination=${dest}&waypoints=${waypoints}&travelmode=driving`
+        : `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
+      window.open(url, '_blank');
+    };
+
+    function renderRoute() {
+      const list = document.getElementById('route-list');
+      const stops = getRouteStops();
+
+      if (stops.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+            <i data-lucide="map-pin-off" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">${escapeHtml(t('noRouteStops'))}</p>
+          </div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = stops
+        .map((stop, i) => {
+          const encoded = encodeURIComponent(stop.address);
+          const gmaps = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+          const waze = `https://waze.com/ul?q=${encoded}&navigate=yes`;
+          return `
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center shrink-0">${i + 1}</div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-brand-600 dark:text-brand-400">${escapeHtml(formatTime12h(stop.time))}</p>
+                  <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(stop.client)} — ${escapeHtml(stop.pet)}</h4>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(stop.address)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                  <span>Google Maps</span>
+                </a>
+                <a href="${waze}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="navigation-2" class="w-3.5 h-3.5"></i>
+                  <span>Waze</span>
+                </a>
+              </div>
+            </div>`;
+        })
+        .join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== FINANCES & EXPENSES ====================
+    window.setFinancePeriod = function (period) {
+      state.financePeriod = period;
+      renderFinances();
+    };
+
+    function isDateInPeriod(dateStr, period) {
+      if (!dateStr) return false;
+      const now = new Date();
+      const target = new Date(`${dateStr}T12:00:00`);
+      if (Number.isNaN(target.getTime())) return false;
+
+      if (period === 'daily') {
+        return dateStr === getTodayISO();
+      }
+      if (period === 'weekly') {
+        const diffDays = (now - target) / (1000 * 60 * 60 * 24);
+        return diffDays >= -1 && diffDays <= 7;
+      }
+      if (period === 'monthly') {
+        return target.getMonth() === now.getMonth() && target.getFullYear() === now.getFullYear();
+      }
+      if (period === 'yearly') {
+        return target.getFullYear() === now.getFullYear();
+      }
+      return true;
+    }
+
+    window.openExpenseModal = function () {
+      document.getElementById('form-expense').reset();
+      document.getElementById('exp-date').value = getTodayISO();
+      openModal('modal-expense');
+    };
+
+    window.saveExpense = async function (e) {
+      e.preventDefault();
+      const data = {
+        desc: document.getElementById('exp-desc').value.trim(),
+        amount: parseFloat(document.getElementById('exp-amount').value) || 0,
+        date: document.getElementById('exp-date').value,
+        category: document.getElementById('exp-category').value,
+      };
+      if (db && state.user) {
+        await runCloudWrite(() => addDoc(getSyncCollection('expenses'), withSyncMeta(data)));
+      } else {
+        state.expenses.push({ id: generateId('exp'), ...data });
+      }
+      closeModal('modal-expense');
+      renderFinances();
+      showToast(t('savedSuccess'));
+    };
+
+    window.deleteExpense = function (id) {
+      askConfirm(t('confirmDeleteExpense'), async () => {
+        if (db && state.user) {
+          await runCloudWrite(() => deleteDoc(getSyncDoc('expenses', id)));
+        } else {
+          state.expenses = state.expenses.filter((x) => x.id !== id);
+        }
+        renderFinances();
+        showToast(t('deletedSuccess'), 'info');
+      });
+    };
+
+    function getFinanceSummary() {
+      const periodApts = state.appointments.filter((a) => isDateInPeriod(a.date, state.financePeriod));
+      const periodExps = state.expenses.filter((e) => isDateInPeriod(e.date, state.financePeriod));
+      const gross = periodApts.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+      const totalExp = periodExps.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      return { periodApts, periodExps, gross, totalExp, net: gross - totalExp };
+    }
+
+    function renderFinances() {
+      document.querySelectorAll('.period-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-period') === state.financePeriod;
+        btn.className = isActive
+          ? 'period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all'
+          : 'period-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-all';
+      });
+
+      const { periodExps, gross, totalExp, net } = getFinanceSummary();
+      document.getElementById('fin-gross').textContent = formatCurrency(gross);
+      document.getElementById('fin-expenses').textContent = formatCurrency(totalExp);
+      document.getElementById('fin-net').textContent = formatCurrency(net);
+
+      // Category breakdown
+      const cats = {};
+      periodExps.forEach((e) => {
+        cats[e.category] = (cats[e.category] || 0) + (Number(e.amount) || 0);
+      });
+      const catEl = document.getElementById('expense-categories-list');
+      const catEntries = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+      if (catEntries.length === 0) {
+        catEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(t('noExpenses'))}</p>`;
+      } else {
+        catEl.innerHTML = catEntries
+          .map(([cat, amt]) => {
+            const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
+            return `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs font-semibold">
+                  <span>${escapeHtml(cat)}</span>
+                  <span>${formatCurrency(amt)} (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full bg-rose-500 rounded-full" style="width:${pct}%"></div>
+                </div>
+              </div>`;
+          })
+          .join('');
+      }
+
+      // Expense list
+      const listEl = document.getElementById('expenses-list');
+      if (periodExps.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-4">${escapeHtml(t('noExpenses'))}</p>`;
+      } else {
+        listEl.innerHTML = [...periodExps]
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+          .map(
+            (e) => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(e.desc)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(e.date)} • ${escapeHtml(e.category)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold text-rose-600 dark:text-rose-400">-${formatCurrency(e.amount)}</span>
+              <button onclick="deleteExpense('${e.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-500">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>`
+          )
+          .join('');
+      }
+
+      renderFinanceChart();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderFinanceChart() {
+      const canvas = document.getElementById('finance-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const { gross, totalExp, net } = getFinanceSummary();
+      const isDark = state.theme === 'dark';
+      const textColor = isDark ? '#cbd5e1' : '#475569';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)';
+
+      if (financeChart) {
+        financeChart.destroy();
+      }
+      financeChart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: [t('grossIncome'), t('totalExpenses'), t('netProfit')],
+          datasets: [
+            {
+              data: [gross, totalExp, net],
+              backgroundColor: ['#10b981', '#f43f5e', '#3b82f6'],
+              borderRadius: 10,
+              maxBarThickness: 56,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: { color: textColor, callback: (v) => `$${v}` },
+              grid: { color: gridColor },
+            },
+          },
+        },
+      });
+    }
+
+    // ==================== SETTINGS (PAYMENTS & SERVICES) ====================
+    window.savePaymentSettings = async function () {
+      state.settings.payments = {
+        zelle: document.getElementById('pay-zelle').value.trim(),
+        paypal: document.getElementById('pay-paypal').value.trim(),
+        cashapp: document.getElementById('pay-cashapp').value.trim(),
+        venmo: document.getElementById('pay-venmo').value.trim(),
+      };
+      await persistSettings();
+      showToast(t('savedSuccess'));
+    };
+
+    window.copyPayment = function (inputId, label) {
+      const val = document.getElementById(inputId).value.trim();
+      if (!val) return;
+      copyTextToClipboard(`${label}: ${val}`);
+    };
+
+    window.addService = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById('new-service-name').value.trim();
+      const price = parseFloat(document.getElementById('new-service-price').value) || 0;
+      if (!name) return;
+      state.settings.services.push({ id: generateId('srv'), name, price });
+      document.getElementById('new-service-name').value = '';
+      document.getElementById('new-service-price').value = '';
+      await persistSettings();
+      renderSettings();
+      showToast(t('savedSuccess'));
+    };
+
+    window.deleteService = async function (id) {
+      if (state.settings.services.length <= 1) return;
+      state.settings.services = state.settings.services.filter((s) => s.id !== id);
+      await persistSettings();
+      renderSettings();
+    };
+
+    function renderSettings() {
+      const p = state.settings.payments || {};
+      const setIfNotFocused = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) {
+          el.value = val || '';
+        }
+      };
+      setIfNotFocused('pay-zelle', p.zelle);
+      setIfNotFocused('pay-paypal', p.paypal);
+      setIfNotFocused('pay-cashapp', p.cashapp);
+      setIfNotFocused('pay-venmo', p.venmo);
+
+      const list = document.getElementById('services-list');
+      list.innerHTML = state.settings.services
+        .map(
+          (srv) => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(srv.name)}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-sm font-bold text-brand-600 dark:text-brand-400">${formatCurrency(srv.price)}</span>
+            <button onclick="deleteService('${srv.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-500">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`
+        )
+        .join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== AI ASSISTANT ====================
+    window.setAiMode = function (mode) {
+      state.aiMode = mode;
+      updateAiModeUI();
+    };
+
+    function updateAiModeUI() {
+      document.querySelectorAll('.ai-mode-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-aimode') === state.aiMode;
+        btn.className = isActive
+          ? 'ai-mode-btn p-3 rounded-xl border border-brand-500 bg-brand-50 dark:bg-brand-900/30 text-left transition-all'
+          : 'ai-mode-btn p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all';
+      });
+      const inputWrap = document.getElementById('ai-input-wrap');
+      inputWrap.classList.toggle('hidden', state.aiMode === 'finance');
+    }
+
+    window.runAiAssistant = function () {
+      const prompt = document.getElementById('ai-prompt').value.trim();
+      const outBox = document.getElementById('ai-output-box');
+      const copyBtn = document.getElementById('btn-ai-copy');
+      let result = '';
+
+      if (state.aiMode === 'reminder') {
+        const subject = prompt || (state.lang === 'es' ? 'tu mascota' : 'your pet');
+        result =
+          state.lang === 'es'
+            ? `¡Hola! 🐾 Te escribimos de Vida Pet Grooming para recordarte la próxima cita de ${subject}. Estaremos llegando con nuestra unidad móvil lista para consentirle con un baño relajante y corte profesional. Por favor respóndenos con un "Sí" para confirmar tu horario. ¡Te esperamos!`
+            : `Hello! 🐾 This is Vida Pet Grooming reminding you of the upcoming mobile grooming appointment for ${subject}. Our van will arrive ready for a relaxing bath and fresh trim. Please reply "Yes" to confirm your time slot. Thank you!`;
+      } else if (state.aiMode === 'breed') {
+        const breed = prompt || (state.lang === 'es' ? 'esta raza' : 'this breed');
+        result =
+          state.lang === 'es'
+            ? `Guía rápida de grooming para ${breed}:\n\n• Cepillado: Realiza cepillado suave 3-4 veces por semana con carda y peine metálico para prevenir nudos detrás de orejas y axilas.\n• Baño: Cada 4 a 6 semanas usando shampoo hipoalergénico y acondicionador desenredante.\n• Secado: Secar completamente con temperatura tibia para evitar humedad en la piel.\n• Detalles: Revisar limpieza de oídos, almohadillas y corte de uñas en cada sesión.`
+            : `Quick grooming guide for ${breed}:\n\n• Brushing: Brush gently 3–4 times per week with a slicker brush and metal comb, focusing behind ears and legs.\n• Bathing: Every 4–6 weeks using hypoallergenic shampoo and detangling conditioner.\n• Drying: Dry thoroughly on warm (not hot) air to protect the skin.\n• Finishing: Check ears, paw pads, and nail length at every visit.`;
+      } else {
+        const { periodApts, gross, totalExp, net } = getFinanceSummary();
+        const margin = gross > 0 ? Math.round((net / gross) * 100) : 0;
+        result =
+          state.lang === 'es'
+            ? `Análisis Financiero (${t(state.financePeriod)}):\n\n• Citas registradas: ${periodApts.length}\n• Ingresos Brutos: ${formatCurrency(gross)}\n• Gastos Totales: ${formatCurrency(totalExp)}\n• Ganancia Neta: ${formatCurrency(net)} (Margen: ${margin}%)\n\nRecomendación: Agrupa tus citas por zona geográfica usando la pestaña Ruta GPS para reducir el gasto de combustible y aumentar tu margen neto.`
+            : `Financial Summary (${t(state.financePeriod)}):\n\n• Recorded appointments: ${periodApts.length}\n• Gross Income: ${formatCurrency(gross)}\n• Total Expenses: ${formatCurrency(totalExp)}\n• Net Profit: ${formatCurrency(net)} (Margin: ${margin}%)\n\nTip: Group appointments by neighborhood using the GPS Route tab to cut fuel costs and boost net profit.`;
+      }
+
+      outBox.textContent = result;
+      outBox.classList.remove('hidden');
+      copyBtn.classList.remove('hidden');
+    };
+
+    window.copyAiResult = function () {
+      const text = document.getElementById('ai-output-box').textContent;
+      if (text) copyTextToClipboard(text);
+    };
+
+    // ==================== INITIALIZATION ====================
+    function renderAll() {
+      renderAppointments();
+      renderClients();
+      renderRoute();
+      renderFinances();
+      renderSettings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function initApp() {
+      document.getElementById('filter-date').value = getTodayISO();
+      document.getElementById('route-date').value = getTodayISO();
+      switchAuthTab('login');
+      applyTheme();
+      applyLanguage();
+      switchTab('appointments');
+      updateAuthUI();
+      initPWA();
+      initCloudIfConfigured();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
