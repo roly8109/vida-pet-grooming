@@ -66,7 +66,6 @@
     .animate-fade-in {
       animation: fadeIn 0.22s ease-out forwards;
     }
-    /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -84,7 +83,6 @@
 
   <!-- ==================== FULL-SCREEN AUTH GATE (LOGIN FIRST) ==================== -->
   <div id="auth-gate" class="min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-brand-50 via-slate-50 to-emerald-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 relative">
-    <!-- Top Right Controls (Language & Theme) -->
     <div class="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2">
       <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-white/90 hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-sm transition-colors" title="Idioma / Language">
         <span id="gate-lang-badge">ES</span>
@@ -95,9 +93,7 @@
       </button>
     </div>
 
-    <!-- Login Card -->
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden animate-fade-in">
-      <!-- Brand Header -->
       <div class="px-6 pt-7 pb-5 text-center border-b border-slate-100 dark:border-slate-800 bg-gradient-to-b from-brand-50/60 to-transparent dark:from-brand-950/20">
         <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 mb-3">
           <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -113,7 +109,6 @@
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1" data-i18n="authGateSubtitle">Inicia sesión para acceder a tu agenda, clientes y finanzas sincronizadas.</p>
       </div>
 
-      <!-- Auth Form Body -->
       <div class="p-6 space-y-4">
         <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
           <button type="button" id="tab-auth-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="signIn">Iniciar Sesión</button>
@@ -241,7 +236,6 @@
 
     <!-- Main Content Column -->
     <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
-      <!-- Top Header -->
       <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center text-white shrink-0">
@@ -258,13 +252,11 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Live Cloud Sync Badge -->
           <button id="header-sync-pill" onclick="openProfileModal()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold transition-colors" title="Estado de sincronización en la nube">
             <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span id="header-sync-text" data-i18n="syncLive">En vivo</span>
           </button>
 
-          <!-- Install PWA App Button -->
           <button id="btn-header-install" onclick="openInstallModal()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/40 dark:hover:bg-brand-900/60 border border-brand-200/80 dark:border-brand-800/70 text-brand-700 dark:text-brand-300 text-xs font-semibold transition-colors" title="Instalar App / Install App">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
             <span class="hidden md:inline" data-i18n="installApp">Instalar App</span>
@@ -279,13 +271,11 @@
             <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden text-amber-400"></i>
           </button>
 
-          <!-- Auth / Sign In Button (Visible on Mobile & Desktop) -->
           <button id="btn-header-auth" onclick="handleHeaderAuthClick()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition-colors">
             <i id="header-auth-icon" data-lucide="log-in" class="w-3.5 h-3.5"></i>
             <span id="header-auth-label" class="max-w-[110px] truncate" data-i18n="signIn">Iniciar Sesión</span>
           </button>
 
-          <!-- Mobile Profile Button -->
           <button onclick="openProfileModal()" class="lg:hidden relative p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Perfil / Profile">
             <i data-lucide="user" class="w-4 h-4"></i>
             <span id="mobile-sync-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
@@ -293,12 +283,9 @@
         </div>
       </header>
 
-      <!-- MAIN VIEWS CONTAINER -->
       <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
-
-        <!-- ==================== VIEW 1: APPOINTMENTS ==================== -->
+        <!-- VIEW 1: APPOINTMENTS -->
         <section id="view-appointments" class="view-section space-y-5 animate-fade-in">
-          <!-- Top Action Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative">
@@ -313,7 +300,6 @@
             </button>
           </div>
 
-          <!-- Quick KPI Row -->
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <p class="text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="scheduledCount">Citas Mostradas</p>
@@ -329,11 +315,10 @@
             </div>
           </div>
 
-          <!-- Appointments List -->
           <div id="appointments-list" class="space-y-3"></div>
         </section>
 
-        <!-- ==================== VIEW 2: CLIENTS ==================== -->
+        <!-- VIEW 2: CLIENTS -->
         <section id="view-clients" class="view-section hidden space-y-5 animate-fade-in">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="relative flex-1">
@@ -345,11 +330,10 @@
               <span data-i18n="newClient">Nuevo Cliente</span>
             </button>
           </div>
-
           <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- ==================== VIEW 3: GPS ROUTE ==================== -->
+        <!-- VIEW 3: GPS ROUTE -->
         <section id="view-route" class="view-section hidden space-y-5 animate-fade-in">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex items-center gap-2.5">
@@ -361,13 +345,11 @@
               <span data-i18n="openFullRoute">Abrir Ruta Completa en Google Maps</span>
             </button>
           </div>
-
           <div id="route-list" class="space-y-3"></div>
         </section>
 
-        <!-- ==================== VIEW 4: FINANCES ==================== -->
+        <!-- VIEW 4: FINANCES -->
         <section id="view-finances" class="view-section hidden space-y-5 animate-fade-in">
-          <!-- Period Filter & Add Expense -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
               <button onclick="setFinancePeriod('daily')" data-period="daily" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all" data-i18n="daily">Diario</button>
@@ -381,7 +363,6 @@
             </button>
           </div>
 
-          <!-- Financial Summary Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <div class="flex items-center justify-between">
@@ -414,7 +395,6 @@
             </div>
           </div>
 
-          <!-- Chart & Category Breakdown -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
               <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-4" data-i18n="financeOverview">Resumen Financiero</h3>
@@ -429,17 +409,15 @@
             </div>
           </div>
 
-          <!-- Recent Expenses Table -->
           <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-4" data-i18n="recentExpenses">Historial de Gastos</h3>
             <div id="expenses-list" class="space-y-2.5"></div>
           </div>
         </section>
 
-        <!-- ==================== VIEW 5: SETTINGS (PAYMENTS & SERVICES) ==================== -->
+        <!-- VIEW 5: SETTINGS -->
         <section id="view-settings" class="view-section hidden space-y-5 animate-fade-in">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <!-- Payment Accounts -->
             <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
@@ -490,7 +468,6 @@
               </div>
             </div>
 
-            <!-- Services Catalog -->
             <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
               <div class="flex items-center justify-between">
                 <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
@@ -510,7 +487,7 @@
           </div>
         </section>
 
-        <!-- ==================== VIEW 6: GEMINI AI ASSISTANT ==================== -->
+        <!-- VIEW 6: AI ASSISTANT -->
         <section id="view-ai" class="view-section hidden space-y-5 animate-fade-in">
           <div class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
             <div class="flex items-center gap-3">
@@ -523,7 +500,6 @@
               </div>
             </div>
 
-            <!-- AI Mode Selector -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button onclick="setAiMode('reminder')" data-aimode="reminder" class="ai-mode-btn p-3 rounded-xl border text-left transition-all">
                 <p class="text-xs font-bold" data-i18n="aiModeReminder">Recordatorio de Cita</p>
@@ -539,7 +515,6 @@
               </button>
             </div>
 
-            <!-- AI Input Area -->
             <div id="ai-input-wrap" class="space-y-3">
               <textarea id="ai-prompt" rows="3" class="w-full px-4 py-3 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ej. Poodle Toy con pelo enredado, o nombre del cliente y mascota..."></textarea>
             </div>
@@ -555,15 +530,13 @@
               </button>
             </div>
 
-            <!-- AI Output Box -->
             <div id="ai-output-box" class="hidden p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed"></div>
           </div>
         </section>
-
       </main>
     </div>
 
-    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <!-- MOBILE BOTTOM NAVIGATION -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 grid grid-cols-6 gap-0.5">
       <button onclick="switchTab('appointments')" data-nav-mobile="appointments" class="nav-mobile-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold">
         <i data-lucide="calendar-days" class="w-4 h-4 mb-0.5"></i>
@@ -838,7 +811,6 @@
           </div>
         </div>
 
-        <!-- Real-Time Cloud Sync Details -->
         <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
@@ -882,7 +854,7 @@
     </div>
   </div>
 
-  <!-- 7. Custom Confirmation Modal (replaces confirm()) -->
+  <!-- 7. Custom Confirmation Modal -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade-in p-5 space-y-4">
       <h3 class="font-bold text-base text-slate-900 dark:text-white" data-i18n="confirmTitle">Confirmar acción</h3>
@@ -908,7 +880,6 @@
       </div>
 
       <div class="p-5 space-y-4">
-        <!-- App Icon Preview -->
         <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-gradient-to-br from-brand-50 to-emerald-50 dark:from-brand-950/30 dark:to-slate-800/60 border border-brand-200/70 dark:border-brand-800/40">
           <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-emerald-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30 shrink-0">
             <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -926,19 +897,16 @@
           </div>
         </div>
 
-        <!-- Already Installed Banner -->
         <div id="pwa-installed-badge" class="hidden p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
           <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
           <span data-i18n="pwaAlreadyInstalled">¡La aplicación ya está instalada en tu dispositivo!</span>
         </div>
 
-        <!-- Native One-Click Install Button (Android / Desktop Chrome/Edge) -->
         <button id="btn-pwa-native-install" onclick="triggerPwaInstall()" class="hidden w-full py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 transition-colors">
           <i data-lucide="download" class="w-4 h-4"></i>
           <span data-i18n="installNowBtn">Instalar Aplicación Ahora</span>
         </button>
 
-        <!-- Manual Steps for iPhone & Android -->
         <div class="space-y-2.5 text-xs">
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
             <p class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
@@ -968,7 +936,7 @@
     </div>
   </div>
 
-  <!-- ==================== TOAST CONTAINER ==================== -->
+  <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
@@ -998,7 +966,17 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ==================== TRANSLATIONS (ES / EN) ====================
+    // TU CONFIGURACIÓN DE FIREBASE (CONECTADA A vida-pet-grooming-ff7d9)
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC8PiHXNdW1Mj_vRckRtfr-MNKbeLC4-eQ",
+      authDomain: "vida-pet-grooming-ff7d9.firebaseapp.com",
+      projectId: "vida-pet-grooming-ff7d9",
+      storageBucket: "vida-pet-grooming-ff7d9.firebasestorage.app",
+      messagingSenderId: "803470801191",
+      appId: "1:803470801191:web:c8557cda5e0fbd2c299102",
+      measurementId: "G-GQBNP49LVP"
+    };
+
     const I18N = {
       es: {
         brandSubtitle: "Grooming Móvil",
@@ -1303,7 +1281,6 @@
       { id: 'srv-4', name: 'Deslanado / De-shedding Treatment', price: 95 },
     ];
 
-    // ==================== STATE ====================
     const state = {
       lang: 'es',
       theme: 'light',
@@ -1316,9 +1293,9 @@
       activeUid: null,
       cloudEnabled: false,
       deviceId: `dev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      syncScope: 'private', // 'private' (authenticated user UID) or 'workspace' (email-keyed cross-device sync)
+      syncScope: 'private',
       workspaceId: null,
-      syncStatus: 'offline', // 'live' | 'syncing' | 'offline' | 'error'
+      syncStatus: 'offline',
       lastSyncedAt: null,
       activeReminderApt: null,
       appointments: [],
@@ -1342,7 +1319,6 @@
     let deferredInstallPrompt = null;
     let isStandaloneApp = false;
 
-    // ==================== PWA INSTALLABLE APP & CUSTOM ICON ====================
     function createPwaIconSvg() {
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
@@ -1390,7 +1366,6 @@
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
 
-      // 1. Generate custom paw icon (SVG + PNG Blob URLs for Android/iOS)
       const svgBlob = new Blob([createPwaIconSvg()], { type: 'image/svg+xml' });
       const svgUrl = URL.createObjectURL(svgBlob);
       const iconLink = document.getElementById('pwa-icon-link');
@@ -1404,7 +1379,6 @@
       const appleIcon = document.getElementById('pwa-apple-icon');
       if (appleIcon) appleIcon.href = png512Url;
 
-      // 2. Dynamically attach Web App Manifest
       const manifest = {
         name: 'Vida Pet Grooming',
         short_name: 'Vida Pet',
@@ -1424,7 +1398,6 @@
       const manifestLink = document.getElementById('pwa-manifest-link');
       if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
 
-      // 3. Listen for native install prompt (Android Chrome / Desktop Edge & Chrome)
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -1445,16 +1418,9 @@
       const nativeBtn = document.getElementById('btn-pwa-native-install');
       const installedBadge = document.getElementById('pwa-installed-badge');
       const headerBtn = document.getElementById('btn-header-install');
-
-      if (installedBadge) {
-        installedBadge.classList.toggle('hidden', !isStandaloneApp);
-      }
-      if (nativeBtn) {
-        nativeBtn.classList.toggle('hidden', !deferredInstallPrompt || isStandaloneApp);
-      }
-      if (headerBtn) {
-        headerBtn.classList.toggle('hidden', isStandaloneApp);
-      }
+      if (installedBadge) installedBadge.classList.toggle('hidden', !isStandaloneApp);
+      if (nativeBtn) nativeBtn.classList.toggle('hidden', !deferredInstallPrompt || isStandaloneApp);
+      if (headerBtn) headerBtn.classList.toggle('hidden', isStandaloneApp);
     }
 
     window.openInstallModal = function () {
@@ -1477,7 +1443,6 @@
       }
     };
 
-    // ==================== HELPERS ====================
     function t(key) {
       return (I18N[state.lang] && I18N[state.lang][key]) || I18N.es[key] || key;
     }
@@ -1545,9 +1510,7 @@
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg animate-fade-in ${colorCls}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => {
-        el.remove();
-      }, 3000);
+      setTimeout(() => { el.remove(); }, 3000);
     }
 
     function resetSessionData() {
@@ -1563,11 +1526,9 @@
       };
     }
 
-    // ==================== FIREBASE CLOUD SYNC ====================
     function computeWorkspaceId(email) {
       const normalized = String(email || '').trim().toLowerCase();
       if (!normalized) return null;
-      // Deterministic lightweight hash + sanitized prefix so Web & App share the exact same key
       let hash = 5381;
       for (let i = 0; i < normalized.length; i++) {
         hash = ((hash << 5) + hash) ^ normalized.charCodeAt(i);
@@ -1620,9 +1581,7 @@
 
     function setSyncStatus(status) {
       state.syncStatus = status;
-      if (status === 'live') {
-        state.lastSyncedAt = new Date();
-      }
+      if (status === 'live') state.lastSyncedAt = new Date();
       updateSyncStatusUI();
     }
 
@@ -1651,18 +1610,25 @@
 
     async function initCloudIfConfigured() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        let cfg = null;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } else if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+          cfg = CUSTOM_FIREBASE_CONFIG;
+        }
+
+        if (!cfg) {
           setSyncStatus('offline');
           return;
         }
-        const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+
         const app = initializeApp(cfg);
         auth = getAuth(app);
         db = getFirestore(app);
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
-        } else if (!auth.currentUser) {
+          await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth).catch(() => {}));
+        } else if (!auth.currentUser && typeof __firebase_config !== 'undefined') {
           await signInAnonymously(auth).catch(() => {});
         }
 
@@ -1707,12 +1673,9 @@
     }
 
     function getAppId() {
-      return typeof __app_id !== 'undefined' && __app_id ? __app_id : 'default-app-id';
+      return typeof __app_id !== 'undefined' && __app_id ? __app_id : 'vida-pet-grooming';
     }
 
-    // Strict Firestore paths:
-    // - Private authenticated account: /artifacts/{appId}/users/{uid}/{colName}
-    // - Cross-device email workspace (when Email/Password provider is disabled in preview): /artifacts/{appId}/public/data/vidapet_{colName}
     function getSyncCollection(colName) {
       if (state.syncScope === 'workspace' && state.workspaceId) {
         return collection(db, 'artifacts', getAppId(), 'public', 'data', `vidapet_${colName}`);
@@ -1781,9 +1744,7 @@
         onSnapshot(aptCol, (snap) => {
           const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           state.appointments = filterByWorkspace(allDocs);
-          if (initialLoadFlags.apt && hasRemoteChange(snap)) {
-            notifyRemoteSyncIfNeeded();
-          }
+          if (initialLoadFlags.apt && hasRemoteChange(snap)) notifyRemoteSyncIfNeeded();
           initialLoadFlags.apt = true;
           setSyncStatus('live');
           renderAll();
@@ -1795,9 +1756,7 @@
         onSnapshot(cliCol, (snap) => {
           const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           state.clients = filterByWorkspace(allDocs);
-          if (initialLoadFlags.cli && hasRemoteChange(snap)) {
-            notifyRemoteSyncIfNeeded();
-          }
+          if (initialLoadFlags.cli && hasRemoteChange(snap)) notifyRemoteSyncIfNeeded();
           initialLoadFlags.cli = true;
           setSyncStatus('live');
           renderClients();
@@ -1809,9 +1768,7 @@
         onSnapshot(expCol, (snap) => {
           const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           state.expenses = filterByWorkspace(allDocs);
-          if (initialLoadFlags.exp && hasRemoteChange(snap)) {
-            notifyRemoteSyncIfNeeded();
-          }
+          if (initialLoadFlags.exp && hasRemoteChange(snap)) notifyRemoteSyncIfNeeded();
           initialLoadFlags.exp = true;
           setSyncStatus('live');
           renderFinances();
@@ -1873,7 +1830,6 @@
       await runCloudWrite(() => setDoc(settingsDoc, withSyncMeta(state.settings), { merge: true }));
     }
 
-    // ==================== THEME & LANGUAGE ====================
     function applyTheme() {
       const html = document.documentElement;
       const moon = document.getElementById('theme-icon-moon');
@@ -1893,9 +1849,7 @@
         if (gateMoon) gateMoon.classList.remove('hidden');
         if (gateSun) gateSun.classList.add('hidden');
       }
-      if (state.activeTab === 'finances') {
-        renderFinanceChart();
-      }
+      if (state.activeTab === 'finances') renderFinanceChart();
     }
 
     window.toggleTheme = function () {
@@ -1912,12 +1866,10 @@
       const gateLangBadge = document.getElementById('gate-lang-badge');
       if (gateLangBadge) gateLangBadge.textContent = state.lang.toUpperCase();
       document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        el.textContent = t(key);
+        el.textContent = t(el.getAttribute('data-i18n'));
       });
       document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
-        const key = el.getAttribute('data-i18n-placeholder');
-        el.placeholder = t(key);
+        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
       });
       updateHeaderTitle();
       updateAuthUI();
@@ -1931,7 +1883,6 @@
       persistSettings().catch(() => {});
     };
 
-    // ==================== NAVIGATION ====================
     function updateHeaderTitle() {
       const map = {
         appointments: 'navAppointments',
@@ -1950,7 +1901,6 @@
       const activeSec = document.getElementById(`view-${tab}`);
       if (activeSec) activeSec.classList.remove('hidden');
 
-      // Desktop nav styles
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         const isActive = btn.getAttribute('data-nav') === tab;
         btn.className = isActive
@@ -1958,7 +1908,6 @@
           : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all';
       });
 
-      // Mobile nav styles
       document.querySelectorAll('.nav-mobile-btn').forEach((btn) => {
         const isActive = btn.getAttribute('data-nav-mobile') === tab;
         btn.className = isActive
@@ -1973,7 +1922,6 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // ==================== MODALS ====================
     window.openModal = function (id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('hidden');
@@ -1995,7 +1943,6 @@
       openModal('modal-confirm');
     }
 
-    // ==================== AUTHENTICATION & PROFILE ====================
     function updateAuthUI() {
       const authGate = document.getElementById('auth-gate');
       const appShell = document.getElementById('app-shell');
@@ -2037,11 +1984,8 @@
     }
 
     window.handleHeaderAuthClick = function () {
-      if (state.account) {
-        openProfileModal();
-      } else {
-        openAuthModal('login');
-      }
+      if (state.account) openProfileModal();
+      else openAuthModal('login');
     };
 
     window.openAuthModal = function (tab = 'login') {
@@ -2086,25 +2030,19 @@
       backToLoginBtn.classList.toggle('hidden', !isReset);
       socialSection.classList.toggle('hidden', isReset);
 
-      if (isReset) {
-        submitText.textContent = t('sendResetLink');
-      } else {
-        submitText.textContent = tab === 'login' ? t('signIn') : t('createAccount');
-      }
+      submitText.textContent = isReset ? t('sendResetLink') : (tab === 'login' ? t('signIn') : t('createAccount'));
     };
 
     function showAuthError(msg) {
       const box = document.getElementById('auth-error-box');
-      const successBox = document.getElementById('auth-success-box');
-      successBox.classList.add('hidden');
+      document.getElementById('auth-success-box').classList.add('hidden');
       box.textContent = msg;
       box.classList.remove('hidden');
     }
 
     function showAuthSuccess(msg) {
       const box = document.getElementById('auth-success-box');
-      const errBox = document.getElementById('auth-error-box');
-      errBox.classList.add('hidden');
+      document.getElementById('auth-error-box').classList.add('hidden');
       box.textContent = msg;
       box.classList.remove('hidden');
     }
@@ -2122,7 +2060,6 @@
       submitBtn.classList.add('opacity-60');
 
       try {
-        // Password recovery flow
         if (state.authTab === 'reset') {
           if (!auth) {
             showAuthError(t('resetUnavailable'));
@@ -2136,9 +2073,7 @@
         if (auth) {
           if (state.authTab === 'register') {
             const cred = await createUserWithEmailAndPassword(auth, email, password);
-            if (name) {
-              await updateProfile(cred.user, { displayName: name }).catch(() => {});
-            }
+            if (name) await updateProfile(cred.user, { displayName: name }).catch(() => {});
             state.account = { name, email, provider: 'email' };
             state.syncScope = 'private';
             state.workspaceId = cred.user.uid;
@@ -2164,15 +2099,10 @@
       } catch (err) {
         const code = err?.code || '';
         if (state.authTab === 'reset') {
-          if (code === 'auth/user-not-found') {
-            showAuthError(t('resetEmailNotFound'));
-          } else if (code === 'auth/invalid-email') {
-            showAuthError(t('resetInvalidEmail'));
-          } else {
-            showAuthError(err.message || t('resetUnavailable'));
-          }
+          if (code === 'auth/user-not-found') showAuthError(t('resetEmailNotFound'));
+          else if (code === 'auth/invalid-email') showAuthError(t('resetInvalidEmail'));
+          else showAuthError(err.message || t('resetUnavailable'));
         } else if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
-          // Cross-device workspace sync keyed by normalized email so Web & App share all live data
           state.account = { name, email, provider: 'workspace' };
           state.syncScope = 'workspace';
           state.workspaceId = computeWorkspaceId(email);
@@ -2220,9 +2150,7 @@
         renderAll();
         showToast(t('welcomeBack'));
       } catch (err) {
-        if (err?.code !== 'auth/popup-closed-by-user') {
-          showAuthError(t('googleBlocked'));
-        }
+        if (err?.code !== 'auth/popup-closed-by-user') showAuthError(t('googleBlocked'));
       }
     };
 
@@ -2236,7 +2164,9 @@
             await persistSettings().catch(() => {});
           } else {
             await signOut(auth);
-            await signInAnonymously(auth).catch(() => {});
+            if (typeof __firebase_config !== 'undefined') {
+              await signInAnonymously(auth).catch(() => {});
+            }
           }
         }
         state.account = null;
@@ -2280,7 +2210,6 @@
       copyTextToClipboard(uid);
     };
 
-    // ==================== APPOINTMENTS ====================
     window.setFilterToday = function () {
       document.getElementById('filter-date').value = getTodayISO();
       renderAppointments();
@@ -2307,9 +2236,7 @@
     window.onServiceSelectChange = function () {
       const select = document.getElementById('apt-service');
       const opt = select.options[select.selectedIndex];
-      if (opt && opt.dataset.price) {
-        document.getElementById('apt-price').value = opt.dataset.price;
-      }
+      if (opt && opt.dataset.price) document.getElementById('apt-price').value = opt.dataset.price;
     };
 
     window.openAppointmentModal = function (aptId = null, prefillClient = null) {
@@ -2368,18 +2295,11 @@
         notes: document.getElementById('apt-notes').value.trim(),
       };
 
-      // Also auto-register client if not in directory
       const existsClient = state.clients.some(
         (c) => c.name.toLowerCase() === data.client.toLowerCase() && c.pet.toLowerCase() === data.pet.toLowerCase()
       );
       if (!existsClient && data.client) {
-        const newCli = {
-          name: data.client,
-          pet: data.pet,
-          phone: data.phone,
-          email: data.email,
-          address: data.address,
-        };
+        const newCli = { name: data.client, pet: data.pet, phone: data.phone, email: data.email, address: data.address };
         if (db && state.user) {
           await runCloudWrite(() => addDoc(getSyncCollection('clients'), withSyncMeta(newCli)));
         } else {
@@ -2449,15 +2369,10 @@
       const apt = state.activeReminderApt || {};
       const cleanPhone = (apt.phone || '').replace(/[^\d+]/g, '');
 
-      if (channel === 'copy') {
-        copyTextToClipboard(text);
-        return;
-      }
-      if (channel === 'sms') {
-        window.open(`sms:${cleanPhone}?body=${encodeURIComponent(text)}`, '_blank');
-      } else if (channel === 'whatsapp') {
-        window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank');
-      } else if (channel === 'email') {
+      if (channel === 'copy') { copyTextToClipboard(text); return; }
+      if (channel === 'sms') window.open(`sms:${cleanPhone}?body=${encodeURIComponent(text)}`, '_blank');
+      else if (channel === 'whatsapp') window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank');
+      else if (channel === 'email') {
         const subject = state.lang === 'es' ? 'Recordatorio de Cita — Vida Pet Grooming' : 'Appointment Reminder — Vida Pet Grooming';
         window.open(`mailto:${apt.email || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`, '_blank');
       }
@@ -2468,9 +2383,7 @@
       const filterDate = document.getElementById('filter-date').value;
 
       let filtered = [...state.appointments];
-      if (filterDate) {
-        filtered = filtered.filter((a) => a.date === filterDate);
-      }
+      if (filterDate) filtered = filtered.filter((a) => a.date === filterDate);
       filtered.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
       document.getElementById('kpi-apt-count').textContent = filtered.length;
@@ -2488,55 +2401,52 @@
         return;
       }
 
-      list.innerHTML = filtered
-        .map((apt) => {
-          const isDone = apt.status === 'completed';
-          const badgeCls = isDone
-            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
-          return `
-            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="space-y-1.5 min-w-0">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">
-                    ${escapeHtml(apt.date)} • ${escapeHtml(formatTime12h(apt.time))}
-                  </span>
-                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${badgeCls}">
-                    ${escapeHtml(isDone ? t('statusCompleted') : t('statusPending'))}
-                  </span>
-                  <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(apt.price)} (${escapeHtml(apt.payment || 'Zelle')})</span>
-                </div>
-                <h4 class="font-bold text-base text-slate-900 dark:text-white truncate">
-                  ${escapeHtml(apt.client)} <span class="text-brand-600 dark:text-brand-400 font-semibold">— ${escapeHtml(apt.pet)}</span>
-                </h4>
-                <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(apt.service)}</p>
-                ${apt.address ? `<p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(apt.address)}</span></p>` : ''}
-                ${apt.notes ? `<p class="text-xs italic text-slate-500 dark:text-slate-400">"${escapeHtml(apt.notes)}"</p>` : ''}
+      list.innerHTML = filtered.map((apt) => {
+        const isDone = apt.status === 'completed';
+        const badgeCls = isDone
+          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+          : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+        return `
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">
+                  ${escapeHtml(apt.date)} • ${escapeHtml(formatTime12h(apt.time))}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${badgeCls}">
+                  ${escapeHtml(isDone ? t('statusCompleted') : t('statusPending'))}
+                </span>
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(apt.price)} (${escapeHtml(apt.payment || 'Zelle')})</span>
               </div>
+              <h4 class="font-bold text-base text-slate-900 dark:text-white truncate">
+                ${escapeHtml(apt.client)} <span class="text-brand-600 dark:text-brand-400 font-semibold">— ${escapeHtml(apt.pet)}</span>
+              </h4>
+              <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(apt.service)}</p>
+              ${apt.address ? `<p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(apt.address)}</span></p>` : ''}
+              ${apt.notes ? `<p class="text-xs italic text-slate-500 dark:text-slate-400">"${escapeHtml(apt.notes)}"</p>` : ''}
+            </div>
 
-              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button onclick="openReminderModal('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center gap-1">
-                  <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-                  <span>${escapeHtml(t('reminderBtn'))}</span>
-                </button>
-                <button onclick="toggleAppointmentStatus('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1">
-                  <i data-lucide="${isDone ? 'rotate-ccw' : 'check-circle'}" class="w-3.5 h-3.5"></i>
-                  <span>${escapeHtml(isDone ? t('reopenBtn') : t('completeBtn'))}</span>
-                </button>
-                <button onclick="openAppointmentModal('${apt.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Editar">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-                <button onclick="deleteAppointment('${apt.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400" title="Eliminar">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-            </div>`;
-        })
-        .join('');
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button onclick="openReminderModal('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                <span>${escapeHtml(t('reminderBtn'))}</span>
+              </button>
+              <button onclick="toggleAppointmentStatus('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="${isDone ? 'rotate-ccw' : 'check-circle'}" class="w-3.5 h-3.5"></i>
+                <span>${escapeHtml(isDone ? t('reopenBtn') : t('completeBtn'))}</span>
+              </button>
+              <button onclick="openAppointmentModal('${apt.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Editar">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteAppointment('${apt.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400" title="Eliminar">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    // ==================== CLIENTS ====================
     window.openClientModal = function (cliId = null) {
       document.getElementById('form-client').reset();
       if (cliId) {
@@ -2614,18 +2524,14 @@
       if (history.length === 0) {
         container.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 text-center py-6">${escapeHtml(t('noHistory'))}</p>`;
       } else {
-        container.innerHTML = history
-          .map(
-            (a) => `
+        container.innerHTML = history.map((a) => `
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
             <div>
               <p class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(a.date)} • ${escapeHtml(formatTime12h(a.time))}</p>
               <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(a.service)}</p>
             </div>
             <span class="text-xs font-bold text-brand-600 dark:text-brand-400">${formatCurrency(a.price)}</span>
-          </div>`
-          )
-          .join('');
+          </div>`).join('');
       }
       openModal('modal-history');
     };
@@ -2648,9 +2554,7 @@
         return;
       }
 
-      grid.innerHTML = filtered
-        .map(
-          (cli) => `
+      grid.innerHTML = filtered.map((cli) => `
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
@@ -2680,13 +2584,10 @@
               <span>${escapeHtml(t('historyBtn'))}</span>
             </button>
           </div>
-        </div>`
-        )
-        .join('');
+        </div>`).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    // ==================== GPS ROUTE ====================
     function getRouteStops() {
       const date = document.getElementById('route-date').value || getTodayISO();
       return state.appointments
@@ -2701,10 +2602,7 @@
         return;
       }
       const dest = encodeURIComponent(stops[stops.length - 1].address);
-      const waypoints = stops
-        .slice(0, -1)
-        .map((s) => encodeURIComponent(s.address))
-        .join('|');
+      const waypoints = stops.slice(0, -1).map((s) => encodeURIComponent(s.address)).join('|');
       const url = waypoints
         ? `https://www.google.com/maps/dir/?api=1&destination=${dest}&waypoints=${waypoints}&travelmode=driving`
         : `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
@@ -2725,38 +2623,35 @@
         return;
       }
 
-      list.innerHTML = stops
-        .map((stop, i) => {
-          const encoded = encodeURIComponent(stop.address);
-          const gmaps = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
-          const waze = `https://waze.com/ul?q=${encoded}&navigate=yes`;
-          return `
-            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="flex items-start gap-3 min-w-0">
-                <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center shrink-0">${i + 1}</div>
-                <div class="min-w-0">
-                  <p class="text-xs font-bold text-brand-600 dark:text-brand-400">${escapeHtml(formatTime12h(stop.time))}</p>
-                  <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(stop.client)} — ${escapeHtml(stop.pet)}</h4>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(stop.address)}</p>
-                </div>
+      list.innerHTML = stops.map((stop, i) => {
+        const encoded = encodeURIComponent(stop.address);
+        const gmaps = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+        const waze = `https://waze.com/ul?q=${encoded}&navigate=yes`;
+        return `
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center shrink-0">${i + 1}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-brand-600 dark:text-brand-400">${escapeHtml(formatTime12h(stop.time))}</p>
+                <h4 class="font-bold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(stop.client)} — ${escapeHtml(stop.pet)}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(stop.address)}</p>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                  <i data-lucide="map" class="w-3.5 h-3.5"></i>
-                  <span>Google Maps</span>
-                </a>
-                <a href="${waze}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-                  <i data-lucide="navigation-2" class="w-3.5 h-3.5"></i>
-                  <span>Waze</span>
-                </a>
-              </div>
-            </div>`;
-        })
-        .join('');
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                <span>Google Maps</span>
+              </a>
+              <a href="${waze}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                <i data-lucide="navigation-2" class="w-3.5 h-3.5"></i>
+                <span>Waze</span>
+              </a>
+            </div>
+          </div>`;
+      }).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    // ==================== FINANCES & EXPENSES ====================
     window.setFinancePeriod = function (period) {
       state.financePeriod = period;
       renderFinances();
@@ -2767,20 +2662,13 @@
       const now = new Date();
       const target = new Date(`${dateStr}T12:00:00`);
       if (Number.isNaN(target.getTime())) return false;
-
-      if (period === 'daily') {
-        return dateStr === getTodayISO();
-      }
+      if (period === 'daily') return dateStr === getTodayISO();
       if (period === 'weekly') {
         const diffDays = (now - target) / (1000 * 60 * 60 * 24);
         return diffDays >= -1 && diffDays <= 7;
       }
-      if (period === 'monthly') {
-        return target.getMonth() === now.getMonth() && target.getFullYear() === now.getFullYear();
-      }
-      if (period === 'yearly') {
-        return target.getFullYear() === now.getFullYear();
-      }
+      if (period === 'monthly') return target.getMonth() === now.getMonth() && target.getFullYear() === now.getFullYear();
+      if (period === 'yearly') return target.getFullYear() === now.getFullYear();
       return true;
     }
 
@@ -2841,42 +2729,35 @@
       document.getElementById('fin-expenses').textContent = formatCurrency(totalExp);
       document.getElementById('fin-net').textContent = formatCurrency(net);
 
-      // Category breakdown
       const cats = {};
-      periodExps.forEach((e) => {
-        cats[e.category] = (cats[e.category] || 0) + (Number(e.amount) || 0);
-      });
+      periodExps.forEach((e) => { cats[e.category] = (cats[e.category] || 0) + (Number(e.amount) || 0); });
       const catEl = document.getElementById('expense-categories-list');
       const catEntries = Object.entries(cats).sort((a, b) => b[1] - a[1]);
       if (catEntries.length === 0) {
         catEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(t('noExpenses'))}</p>`;
       } else {
-        catEl.innerHTML = catEntries
-          .map(([cat, amt]) => {
-            const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
-            return `
-              <div class="space-y-1">
-                <div class="flex justify-between text-xs font-semibold">
-                  <span>${escapeHtml(cat)}</span>
-                  <span>${formatCurrency(amt)} (${pct}%)</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                  <div class="h-full bg-rose-500 rounded-full" style="width:${pct}%"></div>
-                </div>
-              </div>`;
-          })
-          .join('');
+        catEl.innerHTML = catEntries.map(([cat, amt]) => {
+          const pct = totalExp > 0 ? Math.round((amt / totalExp) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <span>${escapeHtml(cat)}</span>
+                <span>${formatCurrency(amt)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="h-full bg-rose-500 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
       }
 
-      // Expense list
       const listEl = document.getElementById('expenses-list');
       if (periodExps.length === 0) {
         listEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-4">${escapeHtml(t('noExpenses'))}</p>`;
       } else {
         listEl.innerHTML = [...periodExps]
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-          .map(
-            (e) => `
+          .map((e) => `
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(e.desc)}</p>
@@ -2888,9 +2769,7 @@
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
-          </div>`
-          )
-          .join('');
+          </div>`).join('');
       }
 
       renderFinanceChart();
@@ -2905,21 +2784,17 @@
       const textColor = isDark ? '#cbd5e1' : '#475569';
       const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)';
 
-      if (financeChart) {
-        financeChart.destroy();
-      }
+      if (financeChart) financeChart.destroy();
       financeChart = new Chart(canvas, {
         type: 'bar',
         data: {
           labels: [t('grossIncome'), t('totalExpenses'), t('netProfit')],
-          datasets: [
-            {
-              data: [gross, totalExp, net],
-              backgroundColor: ['#10b981', '#f43f5e', '#3b82f6'],
-              borderRadius: 10,
-              maxBarThickness: 56,
-            },
-          ],
+          datasets: [{
+            data: [gross, totalExp, net],
+            backgroundColor: ['#10b981', '#f43f5e', '#3b82f6'],
+            borderRadius: 10,
+            maxBarThickness: 56,
+          }],
         },
         options: {
           responsive: true,
@@ -2937,7 +2812,6 @@
       });
     }
 
-    // ==================== SETTINGS (PAYMENTS & SERVICES) ====================
     window.savePaymentSettings = async function () {
       state.settings.payments = {
         zelle: document.getElementById('pay-zelle').value.trim(),
@@ -2979,9 +2853,7 @@
       const p = state.settings.payments || {};
       const setIfNotFocused = (id, val) => {
         const el = document.getElementById(id);
-        if (el && document.activeElement !== el) {
-          el.value = val || '';
-        }
+        if (el && document.activeElement !== el) el.value = val || '';
       };
       setIfNotFocused('pay-zelle', p.zelle);
       setIfNotFocused('pay-paypal', p.paypal);
@@ -2989,9 +2861,7 @@
       setIfNotFocused('pay-venmo', p.venmo);
 
       const list = document.getElementById('services-list');
-      list.innerHTML = state.settings.services
-        .map(
-          (srv) => `
+      list.innerHTML = state.settings.services.map((srv) => `
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
           <span class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(srv.name)}</span>
           <div class="flex items-center gap-2 shrink-0">
@@ -3000,13 +2870,10 @@
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-        </div>`
-        )
-        .join('');
+        </div>`).join('');
       if (window.lucide) lucide.createIcons();
     }
 
-    // ==================== AI ASSISTANT ====================
     window.setAiMode = function (mode) {
       state.aiMode = mode;
       updateAiModeUI();
@@ -3019,8 +2886,7 @@
           ? 'ai-mode-btn p-3 rounded-xl border border-brand-500 bg-brand-50 dark:bg-brand-900/30 text-left transition-all'
           : 'ai-mode-btn p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-all';
       });
-      const inputWrap = document.getElementById('ai-input-wrap');
-      inputWrap.classList.toggle('hidden', state.aiMode === 'finance');
+      document.getElementById('ai-input-wrap').classList.toggle('hidden', state.aiMode === 'finance');
     }
 
     window.runAiAssistant = function () {
@@ -3060,7 +2926,6 @@
       if (text) copyTextToClipboard(text);
     };
 
-    // ==================== INITIALIZATION ====================
     function renderAll() {
       renderAppointments();
       renderClients();
