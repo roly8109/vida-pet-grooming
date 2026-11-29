@@ -12,8 +12,102 @@
   <meta name="apple-mobile-web-app-title" content="Vida Pet" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link id="pwa-manifest-link" rel="manifest" href="" />
-  <link id="pwa-icon-link" rel="icon" type="image/svg+xml" href="" />
-  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-icon-link" rel="icon" type="image/png" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="pwa-apple-icon-pre" rel="apple-touch-icon-precomposed" sizes="180x180" href="" />
+
+  <!-- Synchronous iOS & Android PNG Icon Generator (avoids blank icon on iPhone Safari) -->
+  <script>
+    (function generateImmediateAppIcons() {
+      function drawPawIconDataUrl(size, rounded) {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return '';
+
+          var grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, '#10b981');
+          grad.addColorStop(1, '#047857');
+
+          ctx.fillStyle = grad;
+          if (rounded) {
+            var r = size * 0.22;
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(size - r, 0);
+            ctx.quadraticCurveTo(size, 0, size, r);
+            ctx.lineTo(size, size - r);
+            ctx.quadraticCurveTo(size, size, size - r, size);
+            ctx.lineTo(r, size);
+            ctx.quadraticCurveTo(0, size, 0, size - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            // Full-bleed square required by iOS (Safari applies its own rounded mask)
+            ctx.fillRect(0, 0, size, size);
+          }
+
+          ctx.save();
+          var pad = size * 0.14;
+          var scale = (size - pad * 2) / 24;
+          ctx.translate(pad, pad);
+          ctx.scale(scale, scale);
+          ctx.fillStyle = '#ffffff';
+
+          var toes = [
+            [7.5, 8.5, 2],
+            [12, 6.5, 2],
+            [16.5, 8.5, 2],
+            [19, 12.5, 1.8],
+            [5, 12.5, 1.8]
+          ];
+          for (var i = 0; i < toes.length; i++) {
+            ctx.beginPath();
+            ctx.arc(toes[i][0], toes[i][1], toes[i][2], 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (typeof Path2D !== 'undefined') {
+            var padPath = new Path2D('M12 11c-2.6 0-5 2.1-5 4.6 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.7.6.4 1.3.7 2.1.7 1.6 0 2.9-1.3 2.9-2.9 0-2.5-2.4-4.6-5-4.6z');
+            ctx.fill(padPath);
+          } else {
+            ctx.beginPath();
+            ctx.ellipse(12, 15, 4.8, 3.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      window.__VIDA_PET_ICONS__ = {
+        apple180: drawPawIconDataUrl(180, false),
+        png192: drawPawIconDataUrl(192, false),
+        png512: drawPawIconDataUrl(512, false),
+        favicon: drawPawIconDataUrl(64, true)
+      };
+
+      var appleIcon = document.getElementById('pwa-apple-icon');
+      var appleIconPre = document.getElementById('pwa-apple-icon-pre');
+      var favIcon = document.getElementById('pwa-icon-link');
+      if (appleIcon && window.__VIDA_PET_ICONS__.apple180) {
+        appleIcon.setAttribute('href', window.__VIDA_PET_ICONS__.apple180);
+      }
+      if (appleIconPre && window.__VIDA_PET_ICONS__.apple180) {
+        appleIconPre.setAttribute('href', window.__VIDA_PET_ICONS__.apple180);
+      }
+      if (favIcon && window.__VIDA_PET_ICONS__.favicon) {
+        favIcon.setAttribute('href', window.__VIDA_PET_ICONS__.favicon);
+      }
+    })();
+  </script>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1319,65 +1413,19 @@
     let deferredInstallPrompt = null;
     let isStandaloneApp = false;
 
-    function createPwaIconSvg() {
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#10b981"/>
-            <stop offset="100%" stop-color="#047857"/>
-          </linearGradient>
-        </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-        <g fill="#ffffff" transform="translate(64, 64) scale(16)">
-          <circle cx="7.5" cy="8.5" r="2"/>
-          <circle cx="12" cy="6.5" r="2"/>
-          <circle cx="16.5" cy="8.5" r="2"/>
-          <circle cx="19" cy="12.5" r="1.8"/>
-          <circle cx="5" cy="12.5" r="1.8"/>
-          <path d="M12 11c-2.6 0-5 2.1-5 4.6 0 1.6 1.3 2.9 2.9 2.9.8 0 1.5-.3 2.1-.7.6.4 1.3.7 2.1.7 1.6 0 2.9-1.3 2.9-2.9 0-2.5-2.4-4.6-5-4.6z"/>
-        </g>
-      </svg>`;
-    }
-
-    function generatePngIconBlobUrl(size, svgUrl) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, size, size);
-            canvas.toBlob((blob) => {
-              resolve(blob ? URL.createObjectURL(blob) : svgUrl);
-            }, 'image/png');
-          } catch {
-            resolve(svgUrl);
-          }
-        };
-        img.onerror = () => resolve(svgUrl);
-        img.src = svgUrl;
-      });
-    }
-
     async function initPWA() {
       isStandaloneApp =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
 
-      const svgBlob = new Blob([createPwaIconSvg()], { type: 'image/svg+xml' });
-      const svgUrl = URL.createObjectURL(svgBlob);
-      const iconLink = document.getElementById('pwa-icon-link');
-      if (iconLink) iconLink.href = svgUrl;
-
-      const [png192Url, png512Url] = await Promise.all([
-        generatePngIconBlobUrl(192, svgUrl),
-        generatePngIconBlobUrl(512, svgUrl),
-      ]);
-
-      const appleIcon = document.getElementById('pwa-apple-icon');
-      if (appleIcon) appleIcon.href = png512Url;
+      const icons = window.__VIDA_PET_ICONS__ || {};
+      const manifestIcons = [];
+      if (icons.png192) {
+        manifestIcons.push({ src: icons.png192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
+      }
+      if (icons.png512) {
+        manifestIcons.push({ src: icons.png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+      }
 
       const manifest = {
         name: 'Vida Pet Grooming',
@@ -1388,15 +1436,11 @@
         background_color: '#0f172a',
         theme_color: '#059669',
         orientation: 'portrait',
-        icons: [
-          { src: png192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: png512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-          { src: svgUrl, sizes: 'any', type: 'image/svg+xml', purpose: 'any' }
-        ]
+        icons: manifestIcons
       };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
       const manifestLink = document.getElementById('pwa-manifest-link');
-      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+      if (manifestLink) manifestLink.setAttribute('href', manifestDataUrl);
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
