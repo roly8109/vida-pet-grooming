@@ -252,7 +252,7 @@
             <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
           </div>
 
-          <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+          <button type="button" id="btn-google-signin" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
             <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/>
@@ -1046,6 +1046,8 @@
       sendPasswordResetEmail,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut,
       updateProfile
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -1186,7 +1188,10 @@
         invalidCredentials: "Correo o contraseña incorrectos.",
         emailInUse: "Este correo ya está registrado. Intenta iniciar sesión.",
         weakPassword: "La contraseña debe tener al menos 6 caracteres.",
-        googleBlocked: "El acceso con Google no está disponible en esta vista previa. Usa tu correo y contraseña.",
+        googleBlocked: "No se pudo completar el inicio con Google. Verifica tu conexión o usa correo y contraseña.",
+        googleUnauthorizedDomain: "Este dominio ({domain}) no está autorizado en Firebase. Agrégalo en Firebase → Authentication → Configuración → Dominios autorizados.",
+        googleNotEnabled: "El acceso con Google aún no está activado en Firebase. Actívalo en Firebase → Authentication → Sign-in method → Google.",
+        googlePopupBlocked: "El navegador bloqueó la ventana de Google. Redirigiendo para iniciar sesión...",
         noAppointments: "No hay citas registradas para esta fecha.",
         noClients: "Aún no hay clientes registrados.",
         noRouteStops: "No hay paradas con dirección para esta fecha.",
@@ -1333,7 +1338,10 @@
         invalidCredentials: "Incorrect email or password.",
         emailInUse: "This email is already registered. Try signing in.",
         weakPassword: "Password must be at least 6 characters.",
-        googleBlocked: "Google Sign-In is unavailable in this preview. Please use email and password.",
+        googleBlocked: "Could not complete Google Sign-In. Please check your connection or use email and password.",
+        googleUnauthorizedDomain: "This domain ({domain}) is not authorized in Firebase. Add it under Firebase → Authentication → Settings → Authorized domains.",
+        googleNotEnabled: "Google Sign-In is not enabled yet in Firebase. Enable it under Firebase → Authentication → Sign-in method → Google.",
+        googlePopupBlocked: "Popup was blocked by your browser. Redirecting to sign in...",
         noAppointments: "No appointments scheduled for this date.",
         noClients: "No clients registered yet.",
         noRouteStops: "No stops with an address for this date.",
@@ -1669,6 +1677,32 @@
         const app = initializeApp(cfg);
         auth = getAuth(app);
         db = getFirestore(app);
+
+        // Capturar resultado si el usuario regresó de un inicio de sesión con Google por redirección (móvil/PWA)
+        getRedirectResult(auth)
+          .then(async (cred) => {
+            if (cred && cred.user) {
+              state.account = {
+                name: cred.user.displayName || cred.user.email?.split('@')[0] || 'Usuario',
+                email: cred.user.email || '',
+                provider: 'google',
+              };
+              state.syncScope = 'private';
+              state.workspaceId = cred.user.uid;
+              state.settings.profile = state.account;
+              await persistSettings().catch(() => {});
+              updateAuthUI();
+              renderAll();
+              showToast(t('welcomeBack'));
+            }
+          })
+          .catch((err) => {
+            if (err?.code === 'auth/unauthorized-domain') {
+              showAuthError(t('googleUnauthorizedDomain').replace('{domain}', window.location.hostname || 'local'));
+            } else if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found') {
+              showAuthError(t('googleNotEnabled'));
+            }
+          });
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth).catch(() => {}));
@@ -2174,12 +2208,28 @@
 
     window.handleGoogleSignIn = async function () {
       document.getElementById('auth-error-box').classList.add('hidden');
+      document.getElementById('auth-success-box').classList.add('hidden');
       if (!auth) {
         showAuthError(t('googleBlocked'));
         return;
       }
+
+      const googleBtn = document.getElementById('btn-google-signin');
+      if (googleBtn) {
+        googleBtn.disabled = true;
+        googleBtn.classList.add('opacity-60');
+      }
+
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
       try {
-        const provider = new GoogleAuthProvider();
+        // En modo app instalada (iOS/Android PWA), usar redirección directa evita bloqueos de ventanas emergentes
+        if (isStandaloneApp) {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+
         const cred = await signInWithPopup(auth, provider);
         state.account = {
           name: cred.user.displayName || cred.user.email?.split('@')[0] || 'Usuario',
@@ -2194,7 +2244,30 @@
         renderAll();
         showToast(t('welcomeBack'));
       } catch (err) {
-        if (err?.code !== 'auth/popup-closed-by-user') showAuthError(t('googleBlocked'));
+        const code = err?.code || '';
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          return;
+        }
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          showAuthSuccess(t('googlePopupBlocked'));
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirectErr) {
+            showAuthError(redirectErr?.message || t('googleBlocked'));
+          }
+        } else if (code === 'auth/unauthorized-domain') {
+          showAuthError(t('googleUnauthorizedDomain').replace('{domain}', window.location.hostname || 'local'));
+        } else if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
+          showAuthError(t('googleNotEnabled'));
+        } else {
+          showAuthError(`${t('googleBlocked')} (${code || err?.message || 'error'})`);
+        }
+      } finally {
+        if (googleBtn) {
+          googleBtn.disabled = false;
+          googleBtn.classList.remove('opacity-60');
+        }
       }
     };
 
