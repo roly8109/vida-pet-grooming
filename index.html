@@ -435,6 +435,10 @@
               <input type="date" id="route-date" onchange="renderRoute()" class="px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-optimize-route" onclick="optimizeRouteBySchedule()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                <i data-lucide="route" class="w-4 h-4"></i>
+                <span id="btn-optimize-route-label" data-i18n="optimizeRoute">Optimizar por Horario</span>
+              </button>
               <button onclick="openFullRouteAppleMaps()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-sm transition-colors">
                 <i data-lucide="compass" class="w-4 h-4"></i>
                 <span data-i18n="openFullRouteApple">Ruta en Apple Maps</span>
@@ -445,6 +449,7 @@
               </button>
             </div>
           </div>
+          <div id="route-optimization-summary" class="hidden"></div>
           <div id="route-list" class="space-y-3"></div>
         </section>
 
@@ -1105,6 +1110,22 @@
         routeDate: "Fecha de Ruta:",
         openFullRoute: "Ruta en Google Maps",
         openFullRouteApple: "Ruta en Apple Maps",
+        optimizeRoute: "Optimizar por Horario",
+        optimizingRoute: "Optimizando...",
+        routeOptimizedToast: "Ruta optimizada según los horarios de cada cliente",
+        routeSummaryTitle: "Optimización por Horario",
+        routeStopsLabel: "Paradas",
+        routeWindowLabel: "Jornada",
+        routeAlertsLabel: "Alertas de horario",
+        routeTotalDriveLabel: "Traslado est.",
+        routeGoodMargin: "Margen óptimo",
+        routeTightWarn: "Horario ajustado",
+        routeOverlapWarn: "Posible retraso / Empalme",
+        routeFreeSlot: "Tiempo libre disponible",
+        routeBetweenStops: "Entre parada",
+        routeAnd: "y",
+        routeLeaveBy: "Salir aprox.",
+        routeOptimizedBadge: "Ruta optimizada por horario",
         daily: "Diario",
         weekly: "Semanal",
         monthly: "Mensual",
@@ -1260,6 +1281,22 @@
         routeDate: "Route Date:",
         openFullRoute: "Google Maps Route",
         openFullRouteApple: "Apple Maps Route",
+        optimizeRoute: "Optimize by Schedule",
+        optimizingRoute: "Optimizing...",
+        routeOptimizedToast: "Route optimized based on each client's schedule",
+        routeSummaryTitle: "Schedule-Based Optimization",
+        routeStopsLabel: "Stops",
+        routeWindowLabel: "Day Span",
+        routeAlertsLabel: "Timing Alerts",
+        routeTotalDriveLabel: "Est. Drive",
+        routeGoodMargin: "Optimal margin",
+        routeTightWarn: "Tight window",
+        routeOverlapWarn: "Overlap / Delay risk",
+        routeFreeSlot: "Free slot available",
+        routeBetweenStops: "Between stop",
+        routeAnd: "and",
+        routeLeaveBy: "Leave approx.",
+        routeOptimizedBadge: "Optimized by schedule",
         daily: "Daily",
         weekly: "Weekly",
         monthly: "Monthly",
@@ -1416,6 +1453,8 @@
       syncStatus: 'offline',
       lastSyncedAt: null,
       activeReminderApt: null,
+      routeOptimizedOrder: {},
+      routeLegStats: {},
       appointments: [],
       clients: [],
       expenses: [],
@@ -1669,11 +1708,30 @@
         setSyncStatus('live');
         return true;
       } catch (err) {
-        console.error('Cloud write error:', err);
+        if (err?.code === 'permission-denied') {
+          console.warn('Firestore write skipped (permission-denied); keeping local state.');
+          state.cloudEnabled = false;
+          setSyncStatus('offline');
+          return false;
+        }
+        console.warn('Cloud write warning:', err);
         setSyncStatus('error');
         showToast(t('syncError'), 'error');
         return false;
       }
+    }
+
+    function handleFirestoreListenerError(source, err) {
+      if (err?.code === 'permission-denied') {
+        console.warn(`Firestore ${source} listener paused (permission-denied). Using local session until Firestore rules are published.`);
+        unsubscribes.forEach((fn) => fn && fn());
+        unsubscribes = [];
+        state.cloudEnabled = false;
+        setSyncStatus('offline');
+        return;
+      }
+      console.warn(`${source} listener warning:`, err);
+      setSyncStatus('error');
     }
 
     async function initCloudIfConfigured() {
@@ -1754,15 +1812,12 @@
           });
 
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth).catch(() => {}));
-        } else if (!auth.currentUser && typeof __firebase_config !== 'undefined') {
-          await signInAnonymously(auth).catch(() => {});
+          await signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
         }
 
         onAuthStateChanged(auth, (user) => {
           const prevUid = state.activeUid;
           state.user = user;
-          state.cloudEnabled = !!user;
           state.activeUid = user ? user.uid : null;
 
           if (user && user.email) {
@@ -1779,13 +1834,17 @@
             state.workspaceId = null;
           }
 
+          // Solo activar sincronización en nube cuando haya un usuario autenticado con cuenta
+          const canSyncCloud = Boolean(user && (!user.isAnonymous || state.account));
+          state.cloudEnabled = canSyncCloud;
+
           updateAuthUI();
 
-          if (user && (user.uid !== prevUid || unsubscribes.length === 0)) {
+          if (canSyncCloud && (user.uid !== prevUid || unsubscribes.length === 0)) {
             resetSessionData();
             renderAll();
             setupFirestoreListeners();
-          } else if (!user) {
+          } else if (!canSyncCloud) {
             unsubscribes.forEach((fn) => fn && fn());
             unsubscribes = [];
             resetSessionData();
@@ -1804,49 +1863,32 @@
     }
 
     function getSyncCollection(colName) {
-      if (state.syncScope === 'workspace' && state.workspaceId) {
-        return collection(db, 'artifacts', getAppId(), 'public', 'data', `vidapet_${colName}`);
-      }
       return collection(db, 'artifacts', getAppId(), 'users', state.user.uid, colName);
     }
 
     function getSyncDoc(colName, docId) {
-      if (state.syncScope === 'workspace' && state.workspaceId) {
-        return doc(db, 'artifacts', getAppId(), 'public', 'data', `vidapet_${colName}`, docId);
-      }
       return doc(db, 'artifacts', getAppId(), 'users', state.user.uid, colName, docId);
     }
 
     function getSettingsDocRef() {
-      if (state.syncScope === 'workspace' && state.workspaceId) {
-        return doc(db, 'artifacts', getAppId(), 'public', 'data', 'vidapet_config', state.workspaceId);
-      }
       return doc(db, 'artifacts', getAppId(), 'users', state.user.uid, 'config', 'main');
     }
 
     function withSyncMeta(payload) {
-      const enriched = {
+      return {
         ...payload,
         updatedAt: new Date().toISOString(),
         updatedByDevice: state.deviceId,
       };
-      if (state.syncScope === 'workspace' && state.workspaceId) {
-        enriched.workspaceId = state.workspaceId;
-      }
-      return enriched;
     }
 
     function filterByWorkspace(docs) {
-      if (state.syncScope === 'workspace' && state.workspaceId) {
-        return docs.filter((d) => d.workspaceId === state.workspaceId);
-      }
       return docs;
     }
 
     function hasRemoteChange(snap) {
       return snap.docChanges().some((chg) => {
         const data = chg.doc.data();
-        if (state.syncScope === 'workspace' && data?.workspaceId !== state.workspaceId) return false;
         return data?.updatedByDevice && data.updatedByDevice !== state.deviceId;
       });
     }
@@ -1854,7 +1896,7 @@
     function setupFirestoreListeners() {
       unsubscribes.forEach((fn) => fn && fn());
       unsubscribes = [];
-      if (!db || !state.user) {
+      if (!db || !state.user || (state.user.isAnonymous && !state.account)) {
         setSyncStatus('offline');
         return;
       }
@@ -1875,10 +1917,7 @@
           initialLoadFlags.apt = true;
           setSyncStatus('live');
           renderAll();
-        }, (err) => {
-          console.error('Appointments listener error:', err);
-          setSyncStatus('error');
-        }),
+        }, (err) => handleFirestoreListenerError('appointments', err)),
 
         onSnapshot(cliCol, (snap) => {
           const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1887,10 +1926,7 @@
           initialLoadFlags.cli = true;
           setSyncStatus('live');
           renderClients();
-        }, (err) => {
-          console.error('Clients listener error:', err);
-          setSyncStatus('error');
-        }),
+        }, (err) => handleFirestoreListenerError('clients', err)),
 
         onSnapshot(expCol, (snap) => {
           const allDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1899,10 +1935,7 @@
           initialLoadFlags.exp = true;
           setSyncStatus('live');
           renderFinances();
-        }, (err) => {
-          console.error('Expenses listener error:', err);
-          setSyncStatus('error');
-        }),
+        }, (err) => handleFirestoreListenerError('expenses', err)),
 
         onSnapshot(settingsDoc, (snap) => {
           if (snap.exists()) {
@@ -1935,10 +1968,7 @@
           initialLoadFlags.set = true;
           setSyncStatus('live');
           renderSettings();
-        }, (err) => {
-          console.error('Settings listener error:', err);
-          setSyncStatus('error');
-        })
+        }, (err) => handleFirestoreListenerError('settings', err))
       );
     }
 
@@ -2569,44 +2599,39 @@
 
       list.innerHTML = filtered.map((apt) => {
         const isDone = apt.status === 'completed';
-        const badgeCls = isDone
-          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-          : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300';
+        const statusBadge = isDone
+          ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">${escapeHtml(t('statusCompleted'))}</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">${escapeHtml(t('statusPending'))}</span>`;
         return `
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1.5 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">
-                  ${escapeHtml(apt.date)} • ${escapeHtml(formatTime12h(apt.time))}
-                </span>
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${badgeCls}">
-                  ${escapeHtml(isDone ? t('statusCompleted') : t('statusPending'))}
-                </span>
-                <span class="text-xs font-bold text-slate-900 dark:text-white">${formatCurrency(apt.price)} (${escapeHtml(apt.payment || 'Zelle')})</span>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">${escapeHtml(apt.date)} • ${escapeHtml(formatTime12h(apt.time))}</span>
+                  ${statusBadge}
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(apt.payment || 'Zelle')}</span>
+                </div>
+                <h4 class="font-bold text-base text-slate-900 dark:text-white truncate">${escapeHtml(apt.client)} — <span class="text-brand-600 dark:text-brand-400">${escapeHtml(apt.pet)}</span></h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(apt.service)} • <strong class="text-slate-900 dark:text-white">${formatCurrency(apt.price)}</strong></p>
+                ${apt.address ? `<p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(apt.address)}</span></p>` : ''}
+                ${apt.notes ? `<p class="text-xs italic text-slate-500 dark:text-slate-400">${escapeHtml(apt.notes)}</p>` : ''}
               </div>
-              <h4 class="font-bold text-base text-slate-900 dark:text-white truncate">
-                ${escapeHtml(apt.client)} <span class="text-brand-600 dark:text-brand-400 font-semibold">— ${escapeHtml(apt.pet)}</span>
-              </h4>
-              <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(apt.service)}</p>
-              ${apt.address ? `<p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span class="truncate">${escapeHtml(apt.address)}</span></p>` : ''}
-              ${apt.notes ? `<p class="text-xs italic text-slate-500 dark:text-slate-400">"${escapeHtml(apt.notes)}"</p>` : ''}
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button onclick="openReminderModal('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-center gap-1">
-                <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-                <span>${escapeHtml(t('reminderBtn'))}</span>
-              </button>
-              <button onclick="toggleAppointmentStatus('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-1">
-                <i data-lucide="${isDone ? 'rotate-ccw' : 'check-circle'}" class="w-3.5 h-3.5"></i>
-                <span>${escapeHtml(isDone ? t('reopenBtn') : t('completeBtn'))}</span>
-              </button>
-              <button onclick="openAppointmentModal('${apt.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Editar">
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-              <button onclick="deleteAppointment('${apt.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400" title="Eliminar">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button onclick="openReminderModal('${apt.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(t('reminderBtn'))}</span>
+                </button>
+                <button onclick="toggleAppointmentStatus('${apt.id}')" class="px-3 py-1.5 rounded-xl ${isDone ? 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' : 'bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'} text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="${isDone ? 'rotate-ccw' : 'check'}" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(isDone ? t('reopenBtn') : t('completeBtn'))}</span>
+                </button>
+                <button onclick="openAppointmentModal('${apt.id}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Editar">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteAppointment('${apt.id}')" class="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400" title="Eliminar">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
           </div>`;
       }).join('');
@@ -2675,28 +2700,29 @@
 
     window.bookForClient = function (cliId) {
       const cli = state.clients.find((c) => c.id === cliId);
-      if (cli) openAppointmentModal(null, cli);
+      if (!cli) return;
+      openAppointmentModal(null, cli);
     };
 
-    window.showClientHistory = function (cliId) {
+    window.openClientHistory = function (cliId) {
       const cli = state.clients.find((c) => c.id === cliId);
       if (!cli) return;
-      document.getElementById('history-modal-title').textContent = `${t('visitHistory')}: ${cli.name}`;
+      document.getElementById('history-modal-title').textContent = `${t('visitHistory')} — ${cli.name}`;
       const history = state.appointments
-        .filter((a) => a.client.toLowerCase() === cli.name.toLowerCase())
+        .filter((a) => (a.client || '').toLowerCase() === (cli.name || '').toLowerCase())
         .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
       const container = document.getElementById('history-list');
       if (history.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-500 dark:text-slate-400 text-center py-6">${escapeHtml(t('noHistory'))}</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 text-center py-6">${escapeHtml(t('noHistory'))}</p>`;
       } else {
         container.innerHTML = history.map((a) => `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold text-slate-900 dark:text-white">${escapeHtml(a.date)} • ${escapeHtml(formatTime12h(a.time))}</p>
-              <p class="text-xs text-slate-600 dark:text-slate-400">${escapeHtml(a.service)}</p>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-brand-600 dark:text-brand-400">${escapeHtml(a.date)} • ${escapeHtml(formatTime12h(a.time))}</p>
+              <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(a.pet)} — ${escapeHtml(a.service)}</p>
             </div>
-            <span class="text-xs font-bold text-brand-600 dark:text-brand-400">${formatCurrency(a.price)}</span>
+            <span class="text-sm font-bold text-slate-900 dark:text-white shrink-0">${formatCurrency(a.price)}</span>
           </div>`).join('');
       }
       openModal('modal-history');
@@ -2704,10 +2730,11 @@
 
     function renderClients() {
       const grid = document.getElementById('clients-grid');
-      const query = (document.getElementById('client-search').value || '').toLowerCase().trim();
+      if (!grid) return;
+      const q = (document.getElementById('client-search')?.value || '').trim().toLowerCase();
       const filtered = state.clients.filter((c) => {
-        if (!query) return true;
-        return `${c.name} ${c.pet} ${c.phone} ${c.address}`.toLowerCase().includes(query);
+        if (!q) return true;
+        return [c.name, c.pet, c.phone, c.address, c.email].some((v) => String(v || '').toLowerCase().includes(q));
       });
 
       if (filtered.length === 0) {
@@ -2725,27 +2752,28 @@
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <h4 class="font-bold text-base text-slate-900 dark:text-white truncate">${escapeHtml(cli.name)}</h4>
-              <p class="text-xs font-semibold text-brand-600 dark:text-brand-400 truncate">🐾 ${escapeHtml(cli.pet)}</p>
+              <p class="text-xs font-semibold text-brand-600 dark:text-brand-400 truncate">${escapeHtml(cli.pet)}</p>
             </div>
-            <div class="flex gap-1 shrink-0">
-              <button onclick="openClientModal('${cli.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openClientModal('${cli.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" title="Editar">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="deleteClient('${cli.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400">
+              <button onclick="deleteClient('${cli.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/30 text-rose-500" title="Eliminar">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
-          <div class="space-y-1 text-xs text-slate-600 dark:text-slate-400">
-            ${cli.phone ? `<p class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5"></i>${escapeHtml(cli.phone)}</p>` : ''}
-            ${cli.address ? `<p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span class="truncate">${escapeHtml(cli.address)}</span></p>` : ''}
+          <div class="space-y-1 text-xs text-slate-500 dark:text-slate-400">
+            ${cli.phone ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="phone" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(cli.phone)}</span></p>` : ''}
+            ${cli.email ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="mail" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(cli.email)}</span></p>` : ''}
+            ${cli.address ? `<p class="flex items-center gap-1.5 truncate"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span>${escapeHtml(cli.address)}</span></p>` : ''}
           </div>
-          <div class="pt-1 flex flex-wrap gap-2">
-            <button onclick="bookForClient('${cli.id}')" class="flex-1 py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+          <div class="pt-1 flex items-center gap-2">
+            <button onclick="bookForClient('${cli.id}')" class="flex-1 py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
               <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
               <span>${escapeHtml(t('scheduleBtn'))}</span>
             </button>
-            <button onclick="showClientHistory('${cli.id}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5">
+            <button onclick="openClientHistory('${cli.id}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
               <i data-lucide="history" class="w-3.5 h-3.5"></i>
               <span>${escapeHtml(t('historyBtn'))}</span>
             </button>
@@ -2754,12 +2782,207 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    const geocodeCache = {};
+
+    function parseTimeToMinutes(time24) {
+      if (!time24 || !time24.includes(':')) return 0;
+      const [h, m] = time24.split(':').map((n) => parseInt(n, 10) || 0);
+      return h * 60 + m;
+    }
+
+    function formatMinutesTo12h(totalMin) {
+      const safe = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+      const h24 = Math.floor(safe / 60);
+      const m = String(safe % 60).padStart(2, '0');
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 || 12;
+      return `${h12}:${m} ${ampm}`;
+    }
+
+    function formatDurationShort(mins) {
+      const m = Math.max(0, Math.round(mins));
+      if (m < 60) return `${m} min`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+    }
+
+    function extractZipOrZone(addr) {
+      const clean = cleanAddress(addr).toLowerCase();
+      const zipMatch = clean.match(/\b\d{5}\b/);
+      if (zipMatch) return zipMatch[0];
+      return clean.split(',')[1]?.trim() || clean.slice(0, 12);
+    }
+
+    function haversineMiles(lat1, lon1, lat2, lon2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 3958.8;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function geocodeAddressSafe(address) {
+      const key = cleanAddress(address).toLowerCase();
+      if (!key) return null;
+      if (key in geocodeCache) return geocodeCache[key];
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(cleanAddress(address))}`,
+          { signal: controller.signal, headers: { Accept: 'application/json' } }
+        );
+        clearTimeout(timer);
+        if (!res.ok) {
+          geocodeCache[key] = null;
+          return null;
+        }
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const coords = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+          geocodeCache[key] = coords;
+          return coords;
+        }
+      } catch (_) {}
+      geocodeCache[key] = null;
+      return null;
+    }
+
     function getRouteStops() {
       const date = document.getElementById('route-date').value || getTodayISO();
-      return state.appointments
+      const baseStops = state.appointments
         .filter((a) => a.date === date && a.address && a.address.trim() !== '')
-        .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        .sort((a, b) => parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time));
+
+      const savedOrder = state.routeOptimizedOrder[date];
+      if (!Array.isArray(savedOrder) || savedOrder.length === 0) return baseStops;
+
+      const byId = new Map(baseStops.map((s) => [s.id, s]));
+      const ordered = [];
+      savedOrder.forEach((id) => {
+        if (byId.has(id)) {
+          ordered.push(byId.get(id));
+          byId.delete(id);
+        }
+      });
+      byId.forEach((s) => ordered.push(s));
+      return ordered;
     }
+
+    window.optimizeRouteBySchedule = async function () {
+      const date = document.getElementById('route-date').value || getTodayISO();
+      const stops = state.appointments
+        .filter((a) => a.date === date && a.address && a.address.trim() !== '')
+        .sort((a, b) => parseTimeToMinutes(a.time) - parseTimeToMinutes(b.time));
+
+      if (stops.length === 0) {
+        showToast(t('noRouteStops'), 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btn-optimize-route');
+      const label = document.getElementById('btn-optimize-route-label');
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = t('optimizingRoute');
+
+      try {
+        // Geocodificar direcciones para estimar distancia y desempatar citas en el mismo bloque horario
+        const coordsMap = {};
+        await Promise.all(
+          stops.map(async (s) => {
+            coordsMap[s.id] = await geocodeAddressSafe(s.address);
+          })
+        );
+
+        // Agrupar citas con el mismo horario o con <= 15 min de diferencia para ordenarlas por cercanía
+        // respetando estrictamente los horarios de cada cliente
+        const blocks = [];
+        stops.forEach((stop) => {
+          const min = parseTimeToMinutes(stop.time);
+          const lastBlock = blocks[blocks.length - 1];
+          if (lastBlock && Math.abs(min - lastBlock.anchorMin) <= 15) {
+            lastBlock.items.push(stop);
+          } else {
+            blocks.push({ anchorMin: min, items: [stop] });
+          }
+        });
+
+        const optimized = [];
+        let prevCoords = null;
+        let prevZone = '';
+
+        blocks.forEach((block) => {
+          if (block.items.length === 1) {
+            const item = block.items[0];
+            optimized.push(item);
+            prevCoords = coordsMap[item.id] || prevCoords;
+            prevZone = extractZipOrZone(item.address);
+            return;
+          }
+
+          const remaining = [...block.items];
+          while (remaining.length > 0) {
+            let bestIdx = 0;
+            let bestScore = Infinity;
+            remaining.forEach((cand, idx) => {
+              const c = coordsMap[cand.id];
+              let score = idx;
+              if (prevCoords && c) {
+                score = haversineMiles(prevCoords.lat, prevCoords.lon, c.lat, c.lon);
+              } else if (prevZone) {
+                score = extractZipOrZone(cand.address) === prevZone ? 0 : 10 + idx;
+              }
+              if (score < bestScore) {
+                bestScore = score;
+                bestIdx = idx;
+              }
+            });
+            const [chosen] = remaining.splice(bestIdx, 1);
+            optimized.push(chosen);
+            prevCoords = coordsMap[chosen.id] || prevCoords;
+            prevZone = extractZipOrZone(chosen.address);
+          }
+        });
+
+        // Calcular tiempos estimados de traslado entre paradas consecutivas
+        const legStats = {};
+        for (let i = 0; i < optimized.length - 1; i++) {
+          const cur = optimized[i];
+          const nxt = optimized[i + 1];
+          const c1 = coordsMap[cur.id];
+          const c2 = coordsMap[nxt.id];
+          if (c1 && c2) {
+            const roadMiles = haversineMiles(c1.lat, c1.lon, c2.lat, c2.lon) * 1.25;
+            const driveMin = Math.max(5, Math.round((roadMiles / 26) * 60));
+            legStats[`${cur.id}_${nxt.id}`] = {
+              distanceMi: Math.round(roadMiles * 10) / 10,
+              durationMin: driveMin,
+              geocoded: true
+            };
+          } else {
+            const sameZone = extractZipOrZone(cur.address) === extractZipOrZone(nxt.address);
+            legStats[`${cur.id}_${nxt.id}`] = {
+              distanceMi: null,
+              durationMin: sameZone ? 10 : 20,
+              geocoded: false
+            };
+          }
+        }
+
+        state.routeOptimizedOrder[date] = optimized.map((s) => s.id);
+        state.routeLegStats[date] = legStats;
+        renderRoute();
+        showToast(t('routeOptimizedToast'));
+      } finally {
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = t('optimizeRoute');
+      }
+    };
 
     function isIOSDevice() {
       return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -2840,9 +3063,17 @@
 
     function renderRoute() {
       const list = document.getElementById('route-list');
+      const summaryEl = document.getElementById('route-optimization-summary');
+      const date = document.getElementById('route-date').value || getTodayISO();
       const stops = getRouteStops();
+      const isOptimized = Array.isArray(state.routeOptimizedOrder[date]) && state.routeOptimizedOrder[date].length > 0;
+      const legStats = state.routeLegStats[date] || {};
 
       if (stops.length === 0) {
+        if (summaryEl) {
+          summaryEl.classList.add('hidden');
+          summaryEl.innerHTML = '';
+        }
         list.innerHTML = `
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
             <i data-lucide="map-pin-off" class="w-8 h-8 text-slate-400 mx-auto mb-2"></i>
@@ -2852,7 +3083,123 @@
         return;
       }
 
-      list.innerHTML = stops.map((stop, i) => `
+      // Analizar márgenes entre horarios consecutivos (estimando ~60 min por servicio)
+      const ESTIMATED_SERVICE_MIN = 60;
+      let alertCount = 0;
+      let totalDriveMin = 0;
+      const legsInfo = [];
+
+      for (let i = 0; i < stops.length - 1; i++) {
+        const cur = stops[i];
+        const nxt = stops[i + 1];
+        const curMin = parseTimeToMinutes(cur.time);
+        const nxtMin = parseTimeToMinutes(nxt.time);
+        const gapMin = nxtMin - curMin;
+        const stat = legStats[`${cur.id}_${nxt.id}`];
+        const driveMin = stat ? stat.durationMin : 15;
+        totalDriveMin += driveMin;
+
+        const neededMin = ESTIMATED_SERVICE_MIN + driveMin;
+        let status = 'good';
+        if (gapMin < neededMin - 10) {
+          status = 'overlap';
+          alertCount++;
+        } else if (gapMin < neededMin + 10) {
+          status = 'tight';
+          alertCount++;
+        } else if (gapMin >= 150) {
+          status = 'free';
+        }
+
+        legsInfo.push({
+          gapMin,
+          driveMin,
+          distanceMi: stat ? stat.distanceMi : null,
+          leaveAt: formatMinutesTo12h(nxtMin - driveMin),
+          status
+        });
+      }
+
+      const firstTime = formatTime12h(stops[0].time);
+      const lastTime = formatTime12h(stops[stops.length - 1].time);
+
+      if (summaryEl) {
+        summaryEl.classList.remove('hidden');
+        summaryEl.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="p-1.5 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </span>
+                <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(t('routeSummaryTitle'))}</span>
+              </div>
+              ${isOptimized ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">✓ ${escapeHtml(t('routeOptimizedBadge'))}</span>` : ''}
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(t('routeStopsLabel'))}</p>
+                <p class="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">${stops.length}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(t('routeWindowLabel'))}</p>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">${escapeHtml(firstTime)} – ${escapeHtml(lastTime)}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(t('routeTotalDriveLabel'))}</p>
+                <p class="text-sm font-extrabold text-brand-600 dark:text-brand-400 mt-0.5">~${escapeHtml(formatDurationShort(totalDriveMin))}</p>
+              </div>
+              <div class="p-2.5 rounded-xl ${alertCount > 0 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-emerald-50 dark:bg-emerald-900/20'}">
+                <p class="text-[11px] ${alertCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'} font-medium">${escapeHtml(t('routeAlertsLabel'))}</p>
+                <p class="text-sm font-extrabold ${alertCount > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300'} mt-0.5">${alertCount}</p>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      list.innerHTML = stops.map((stop, i) => {
+        const leg = legsInfo[i];
+        let legBanner = '';
+        if (leg) {
+          const badgeMap = {
+            overlap: {
+              cls: 'bg-rose-50 dark:bg-rose-900/25 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300',
+              icon: 'alert-triangle',
+              text: t('routeOverlapWarn')
+            },
+            tight: {
+              cls: 'bg-amber-50 dark:bg-amber-900/25 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300',
+              icon: 'alert-circle',
+              text: t('routeTightWarn')
+            },
+            free: {
+              cls: 'bg-blue-50 dark:bg-blue-900/25 border-blue-200 dark:border-blue-800/60 text-blue-700 dark:text-blue-300',
+              icon: 'sparkles',
+              text: t('routeFreeSlot')
+            },
+            good: {
+              cls: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800/50 text-emerald-700 dark:text-emerald-300',
+              icon: 'check-circle-2',
+              text: t('routeGoodMargin')
+            }
+          };
+          const b = badgeMap[leg.status];
+          const distText = leg.distanceMi !== null ? ` • ${leg.distanceMi} mi` : '';
+          legBanner = `
+            <div class="ml-4 pl-4 border-l-2 border-dashed border-slate-300 dark:border-slate-700 py-1.5">
+              <div class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-xl border text-[11px] font-semibold ${b.cls}">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="${b.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>${escapeHtml(b.text)}</span>
+                </span>
+                <span class="opacity-80">• ${escapeHtml(t('routeBetweenStops'))} #${i + 1} ${escapeHtml(t('routeAnd'))} #${i + 2}: ${escapeHtml(formatDurationShort(leg.gapMin))}</span>
+                <span class="opacity-80">• ~${leg.driveMin} min${escapeHtml(distText)}</span>
+                <span class="opacity-90">• ${escapeHtml(t('routeLeaveBy'))} ${escapeHtml(leg.leaveAt)}</span>
+              </div>
+            </div>`;
+        }
+
+        return `
           <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-start gap-3 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center shrink-0">${i + 1}</div>
@@ -2879,7 +3226,9 @@
                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               </button>
             </div>
-          </div>`).join('');
+          </div>
+          ${legBanner}`;
+      }).join('');
       if (window.lucide) lucide.createIcons();
     }
 
