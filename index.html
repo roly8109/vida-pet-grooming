@@ -565,6 +565,24 @@
                     </button>
                   </div>
                 </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cheque / Check</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pay-check" class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="A nombre de: Vida Pet Grooming" />
+                    <button onclick="copyPayment('pay-check', 'Cheque / Check')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Copiar">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Pago en Efectivo / Cash</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="pay-cash" class="flex-1 px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Pago en efectivo al finalizar el servicio" />
+                    <button onclick="copyPayment('pay-cash', 'Pago en Efectivo / Cash')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Copiar">
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -733,7 +751,8 @@
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1" data-i18n="paymentMethod">Método de Pago</label>
             <select id="apt-payment" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
               <option value="Zelle">Zelle</option>
-              <option value="Efectivo / Cash">Efectivo / Cash</option>
+              <option value="Pago en Efectivo / Cash">Pago en Efectivo / Cash</option>
+              <option value="Cheque / Check">Cheque / Check</option>
               <option value="Tarjeta / Card">Tarjeta / Card</option>
               <option value="Cash App">Cash App</option>
               <option value="Venmo">Venmo</option>
@@ -1041,32 +1060,13 @@
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInAnonymously,
-      signInWithCustomToken,
-      onAuthStateChanged,
-      signInWithEmailAndPassword,
-      createUserWithEmailAndPassword,
-      sendPasswordResetEmail,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut,
-      updateProfile
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      addDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // Firebase SDK references loaded dynamically so UI handlers register immediately
+    let initializeApp;
+    let getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
+      GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+      signOut, updateProfile;
+    let getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot;
 
     // TU CONFIGURACIÓN DE FIREBASE (CONECTADA A vida-pet-grooming-ff7d9)
     const CUSTOM_FIREBASE_CONFIG = {
@@ -1118,6 +1118,10 @@
         recentExpenses: "Historial de Gastos",
         paymentMethods: "Cuentas de Cobro",
         paymentHint: "Guarda tus cuentas para copiarlas rápidamente y enviarlas a tus clientes.",
+        checkLabel: "Cheque / Check",
+        checkPlaceholder: "A nombre de: Vida Pet Grooming",
+        cashLabel: "Pago en Efectivo / Cash",
+        cashPlaceholder: "Ej. Aceptamos efectivo al finalizar el servicio",
         serviceCatalog: "Catálogo de Servicios",
         serviceNamePlaceholder: "Nombre del servicio (ej. Baño + Corte)",
         add: "Agregar",
@@ -1269,6 +1273,10 @@
         recentExpenses: "Expense History",
         paymentMethods: "Payment Accounts",
         paymentHint: "Save your accounts to quickly copy and send them to clients.",
+        checkLabel: "Check",
+        checkPlaceholder: "Payable to: Vida Pet Grooming",
+        cashLabel: "Cash Payment",
+        cashPlaceholder: "e.g. Cash accepted upon service completion",
         serviceCatalog: "Services Catalog",
         serviceNamePlaceholder: "Service name (e.g. Full Groom)",
         add: "Add",
@@ -1412,7 +1420,7 @@
       clients: [],
       expenses: [],
       settings: {
-        payments: { zelle: '', paypal: '', cashapp: '', venmo: '' },
+        payments: { zelle: '', paypal: '', cashapp: '', venmo: '', check: '', cash: '' },
         services: [...DEFAULT_SERVICES],
         profile: null,
         lang: 'es',
@@ -1578,7 +1586,7 @@
       state.clients = [];
       state.expenses = [];
       state.settings = {
-        payments: { zelle: '', paypal: '', cashapp: '', venmo: '' },
+        payments: { zelle: '', paypal: '', cashapp: '', venmo: '', check: '', cash: '' },
         services: [...DEFAULT_SERVICES],
         profile: null,
         lang: state.lang,
@@ -1681,6 +1689,39 @@
           setSyncStatus('offline');
           return;
         }
+
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+
+        ({ initializeApp } = appMod);
+        ({
+          getAuth,
+          signInAnonymously,
+          signInWithCustomToken,
+          onAuthStateChanged,
+          signInWithEmailAndPassword,
+          createUserWithEmailAndPassword,
+          sendPasswordResetEmail,
+          GoogleAuthProvider,
+          signInWithPopup,
+          signInWithRedirect,
+          getRedirectResult,
+          signOut,
+          updateProfile
+        } = authMod);
+        ({
+          getFirestore,
+          collection,
+          doc,
+          addDoc,
+          setDoc,
+          updateDoc,
+          deleteDoc,
+          onSnapshot
+        } = fsMod);
 
         const app = initializeApp(cfg);
         auth = getAuth(app);
@@ -1870,7 +1911,7 @@
               notifyRemoteSyncIfNeeded();
             }
             state.settings = {
-              payments: data.payments || { zelle: '', paypal: '', cashapp: '', venmo: '' },
+              payments: data.payments || { zelle: '', paypal: '', cashapp: '', venmo: '', check: '', cash: '' },
               services: Array.isArray(data.services) && data.services.length > 0 ? data.services : [...DEFAULT_SERVICES],
               profile: data.profile || null,
               lang: data.lang || state.lang,
@@ -3008,6 +3049,8 @@
         paypal: document.getElementById('pay-paypal').value.trim(),
         cashapp: document.getElementById('pay-cashapp').value.trim(),
         venmo: document.getElementById('pay-venmo').value.trim(),
+        check: document.getElementById('pay-check').value.trim(),
+        cash: document.getElementById('pay-cash').value.trim(),
       };
       await persistSettings();
       showToast(t('savedSuccess'));
@@ -3049,6 +3092,8 @@
       setIfNotFocused('pay-paypal', p.paypal);
       setIfNotFocused('pay-cashapp', p.cashapp);
       setIfNotFocused('pay-venmo', p.venmo);
+      setIfNotFocused('pay-check', p.check);
+      setIfNotFocused('pay-cash', p.cash);
 
       const list = document.getElementById('services-list');
       list.innerHTML = state.settings.services.map((srv) => `
